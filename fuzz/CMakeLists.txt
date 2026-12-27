@@ -18,9 +18,10 @@ foreach(name reader results http text)
     add_executable(fuzz_${name} ${name}.cpp)
     target_link_options(fuzz_${name} PRIVATE -fsanitize=fuzzer)
     # On Linux, LLVM's packaged libFuzzer is built with libstdc++, which a
-    # libc++ build does not link by itself.
+    # libc++ build does not link by itself. --no-as-needed keeps it: the
+    # linker reads libFuzzer after it, and would have dropped it as unused.
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-      target_link_libraries(fuzz_${name} PRIVATE stdc++)
+      target_link_options(fuzz_${name} PRIVATE "LINKER:--no-as-needed,-lstdc++,--as-needed")
     endif()
     add_test(NAME fuzz_${name}_corpus
       COMMAND fuzz_${name} -runs=0 ${CMAKE_CURRENT_SOURCE_DIR}/corpus/${name})
