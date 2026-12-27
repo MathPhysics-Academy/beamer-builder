@@ -3913,7 +3913,7 @@ File ▸ Programs This Deck May Run: no programs at all.</extracomment>
     </message>
     <message>
         <source>&amp;Keyboard Shortcuts</source>
-        <translation type="unfinished">&amp;Сочетания клавиш</translation>
+        <translation type="unfinished">Сочетания &amp;клавиш</translation>
     </message>
     <message>
         <source>&amp;About Beamer Builder</source>
