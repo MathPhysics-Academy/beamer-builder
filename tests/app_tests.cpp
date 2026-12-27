@@ -6636,11 +6636,15 @@ void run_slide_menu()
           std::format("title: the pane's cursor on Pears selects it ({})",
                       slide->property("selection").toString().toStdString()));
     title->setFocus();
-    check(wait_for([&] { return slide->property("selection").toString() == "title"; }, 10) &&
-            slide->property("selectionBoxes").toInt() > 0,
-          std::format("the title's field given the keyboard: the title selected on the slide ({}, {} boxes)",
-                      slide->property("selection").toString().toStdString(),
-                      slide->property("selectionBoxes").toInt()));
+    // Its boxes are waited for too: they are drawn after the selection is set.
+    check(
+      wait_for(
+        [&] {
+          return slide->property("selection").toString() == "title" && slide->property("selectionBoxes").toInt() > 0;
+        },
+        10),
+      std::format("the title's field given the keyboard: the title selected on the slide ({}, {} boxes)",
+                  slide->property("selection").toString().toStdString(), slide->property("selectionBoxes").toInt()));
     look_at(&w, "slide-menu-title-from-field");
     source->setFocus();
     {
