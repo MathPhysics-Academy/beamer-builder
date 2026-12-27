@@ -32,15 +32,20 @@ function(deck_warnings)
         -Wall -Wextra -Wpedantic
         -Wconversion -Wsign-conversion -Wshadow
         $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wnon-virtual-dtor>
-        -Wformat=2 -Wimplicit-fallthrough -Wnull-dereference
+        -Wformat=2 -Wimplicit-fallthrough
         -Wcast-qual)
-      # Clang only: GCC 16.2's own std.cc, built with these flags for
-      # `import std`, tests macros it leaves undefined.
       if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-        target_compile_options(${target} PRIVATE -Wundef)
+        # Clang only. GCC 16.2's own std.cc, built with these flags for
+        # `import std`, tests macros it leaves undefined; and GCC's
+        # -Wnull-dereference fires inside libstdc++ once -O3 inlines it.
+        target_compile_options(${target} PRIVATE -Wundef -Wnull-dereference)
       endif()
       if(DECK_WERROR)
         target_compile_options(${target} PRIVATE -Werror)
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+          # Stays a warning: it too fires inside libstdc++ at -O3.
+          target_compile_options(${target} PRIVATE -Wno-error=maybe-uninitialized)
+        endif()
       endif()
     elseif(MSVC)
       # C4324 (a structure padded for its alignment) is reported on Capy's
