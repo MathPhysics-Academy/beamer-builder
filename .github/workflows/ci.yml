@@ -36,7 +36,8 @@ env:
   # so these are of the archives as first downloaded.
   PDFIUM_BUILD: 8165
   PDFIUM_SHA256_LINUX: ba7865e16c0271daab75256790be06c26272190afe6e2a70eae0bb39bb99089c
-  # GitHub's digests of the release assets, for 64-bit ARM Linux and Intel Macs.
+  # GitHub's digests of the release assets, for 64-bit ARM Linux and Intel
+  # Macs. No job uses the Intel Mac one; it is kept for building there.
   PDFIUM_SHA256_LINUX_ARM64: 338f5dcc907a20331812ae8ab01b16ff18966f4a247d790c8ad8fb49029d768b
   PDFIUM_SHA256_MAC_X64: 07285915b564e46a432a9909dbc1f15892885ca6489e3faeefc70dee77ed371a
   PDFIUM_SHA256_WINDOWS: ca7338ae7779b8b1b82f4580305c4d762d214f8df1d54b47647fe3cc75989ded
@@ -381,7 +382,8 @@ jobs:
           if ("${{ matrix.qt }}" -eq "true" -and -not (Select-String -Quiet -Path build/CMakeCache.txt -Pattern '^DECK_QT_SAME_CXX_LIBRARY:INTERNAL=1$')) {
             throw "the window would not be built: Qt not found, or its C++ library not this build's (above)"
           }
-          cmake --build build
+          # -k 0: go on past a failed file, so one run shows every warning.
+          cmake --build build -- -k 0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Without openssl, fetch_local would be left out silently.
           if (-not (ctest --test-dir build -N -R '^fetch_local$' | Select-String 'Total Tests: 1')) {
@@ -423,8 +425,9 @@ jobs:
           if-no-files-found: warn
 
   # macOS: Homebrew's Clang 23 and libc++ for `import std`, with Qt's own
-  # universal build. One disk image each for Apple silicon and Intel.
-  # The runners are macOS 15, the oldest the app supports, because Homebrew
+  # universal build, on Apple silicon. No Intel job: Homebrew has no
+  # prebuilt LLVM for Intel Macs, and building it outlasts the job.
+  # The runner is macOS 15, the oldest the app supports, because Homebrew
   # builds the libc++ and OpenSSL the bundle carries for the macOS it runs
   # on.
   macos:
@@ -439,10 +442,6 @@ jobs:
             runner: macos-15
             pdfium: mac-arm64
             pdfium_sha256: PDFIUM_SHA256_MAC_ARM64
-          - arch: x86_64
-            runner: macos-15-intel
-            pdfium: mac-x64
-            pdfium_sha256: PDFIUM_SHA256_MAC_X64
     steps:
       - uses: actions/checkout@v4
 

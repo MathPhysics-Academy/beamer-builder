@@ -68,8 +68,8 @@ void trace(std::string_view area, std::format_string<Args...> form, Args&&... ar
 }
 
 /// Stop the program, in a debug build, when `rule` does not hold.
-inline void require(bool holds, std::string_view rule,
-                    const std::source_location& where = std::source_location::current())
+inline void require([[maybe_unused]] bool holds, [[maybe_unused]] std::string_view rule,
+                    [[maybe_unused]] const std::source_location& where = std::source_location::current())
 {
   if constexpr (config::is_debug)
   {

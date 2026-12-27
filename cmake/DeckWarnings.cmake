@@ -8,7 +8,8 @@
 # DECK_WERROR makes them errors. CI sets it; it is off by default so a newer
 # compiler's new warning doesn't stop a local build.
 #
-# DECK_CLANG_TIDY runs clang-tidy on these targets' files as they compile.
+# DECK_CLANG_TIDY runs clang-tidy on the files of src/ and tools/ as they
+# compile.
 option(DECK_WERROR "Treat warnings in our own code as errors" OFF)
 set(DECK_CLANG_TIDY "" CACHE STRING "clang-tidy to run as our own code compiles (empty: none)")
 # DECK_CLAZY adds the target `clazy`, which CI doesn't run since it has no
@@ -32,7 +33,12 @@ function(deck_warnings)
         -Wconversion -Wsign-conversion -Wshadow
         $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wnon-virtual-dtor>
         -Wformat=2 -Wimplicit-fallthrough -Wnull-dereference
-        -Wundef -Wcast-qual)
+        -Wcast-qual)
+      # Clang only: GCC 16.2's own std.cc, built with these flags for
+      # `import std`, tests macros it leaves undefined.
+      if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        target_compile_options(${target} PRIVATE -Wundef)
+      endif()
       if(DECK_WERROR)
         target_compile_options(${target} PRIVATE -Werror)
       endif()
@@ -42,7 +48,10 @@ function(deck_warnings)
         target_compile_options(${target} PRIVATE /WX)
       endif()
     endif()
-    if(DECK_CLANG_TIDY)
+    # src/ and tools/ only (the targets of the top CMakeLists.txt): the
+    # tests and fuzz targets are not held to clang-tidy.
+    get_target_property(_deck_target_dir ${target} SOURCE_DIR)
+    if(DECK_CLANG_TIDY AND _deck_target_dir STREQUAL PROJECT_SOURCE_DIR)
       # Named explicitly, since generated sources in the build folder
       # would find no .clang-tidy.
       set_property(TARGET ${target} PROPERTY CXX_CLANG_TIDY
