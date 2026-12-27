@@ -1,4 +1,5 @@
-# Builds the docs site with --strict, which fails on a broken link.
+# Builds the docs site with --strict, which fails on a broken link, and
+# publishes it from main.
 # Zensical is the project's one Python tool, used only here.
 name: Docs
 
@@ -48,3 +49,25 @@ jobs:
 
       - name: Build
         run: zensical build --strict
+
+      - name: Keep the site for the deploy job
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # Publishes the site to GitHub Pages (Settings > Pages > Source: GitHub
+  # Actions), from main only: a pull request builds the site and stops.
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
