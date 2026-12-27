@@ -111,6 +111,12 @@ target_link_libraries(deck_engine
 if(WIN32)
   target_link_libraries(deck_engine PRIVATE crypt32 winhttp)
 endif()
+# GCC 16 defines Corosio's thread_local scheduler pointer a second time in
+# deck.engine-io.cpp, a module unit, and the linker refuses the copy in
+# Corosio's own library. Both name the one variable, so the first is kept.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(deck_engine INTERFACE "LINKER:-z,muldefs")
+endif()
 if(APPLE)
   target_link_libraries(deck_engine PRIVATE "-framework Security" "-framework CoreFoundation"
                                             "-framework SystemConfiguration")
