@@ -1776,7 +1776,7 @@ void run_fonts()
   auto* bar = w.findChild<QWidget*>("fontsBar");
   auto* said = w.findChild<QLabel*>("fontsLabel");
   auto* again = w.findChild<QPushButton*>("fontsFix1");
-  auto* font_book = w.findChild<QPushButton*>("fontsFix2");
+  [[maybe_unused]] auto* font_book = w.findChild<QPushButton*>("fontsFix2");
   auto* fandol = w.findChild<QPushButton*>("fontsFix3");
   auto* without = w.findChild<QPushButton*>("fontsFix4");
   check(!bar->isVisibleTo(&w), "the first deck's failed fonts not said of the deck opened since");
