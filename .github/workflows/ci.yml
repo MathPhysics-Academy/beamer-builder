@@ -353,7 +353,9 @@ jobs:
           if (-not (Test-Path C:\TinyTeX\bin\windows\pdflatex.exe)) { throw "pdflatex.exe is not where it was expected" }
           "C:\TinyTeX\bin\windows" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           # TinyTeX has no import.sty, which a deck of a file per section uses.
-          & C:\TinyTeX\bin\windows\tlmgr.bat install import
+          # --force, as the app installs on Windows: tlmgr is older than the
+          # repository's, and its self-update is not run here.
+          & C:\TinyTeX\bin\windows\tlmgr.bat install --force import
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Configure, build and test
@@ -488,7 +490,10 @@ jobs:
           [ -n "$pdflatex" ] || { echo "pdflatex is not in the archive where expected"; exit 1; }
           dirname "$pdflatex" >> "$GITHUB_PATH"
           # TinyTeX has no import.sty, which a deck of a file per section uses.
-          "$(dirname "$pdflatex")/tlmgr" install import
+          # tlmgr installs nothing until it has updated itself.
+          tlmgr=$(dirname "$pdflatex")/tlmgr
+          "$tlmgr" update --self
+          "$tlmgr" install import
 
       - name: Install Qt
         run: cmake -DPREFIX=deps/qt -DPLATFORM=mac -P cmake/install-qt.cmake
