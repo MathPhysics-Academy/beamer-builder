@@ -321,9 +321,9 @@ std::pair<std::size_t, std::size_t> missing_and_extra(const Words& words, const 
   std::size_t missing = 0;
   std::size_t extra = 0;
   for (const auto& w : words)
-    missing += has.contains(w) ? 0 : 1;
+    missing += has.contains(w) ? 0U : 1U;
   for (const auto& h : has)
-    extra += words.contains(h) ? 0 : 1;
+    extra += words.contains(h) ? 0U : 1U;
   return {missing, extra};
 }
 
