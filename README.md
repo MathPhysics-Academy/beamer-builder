@@ -1,10 +1,17 @@
-# Beamer Builder
+<h1>
+  <img src="resources/icons/beamer-builder.svg" width="48" align="top" alt="">
+  Beamer Builder
+</h1>
 
 Beamer Builder is an editor for [LaTeX Beamer](https://ctan.org/pkg/beamer)
 presentations that works on the deck's own `.tex` files. TeX typesets
 every slide, the window shows the real compiled pages, and an edit made
 on a slide is written back into the source, which stays yours, readable
 and under your version control.
+
+<p align="center">
+  <img src="docs/assets/readme-window.png" width="800" alt="The Beamer Builder window: the frames on the left, the slide as TeX drew it, its source below, and the Format sidebar on the right">
+</p>
 
 - Edit text on the slide, insert blocks, lists, equations, tables, code
   and images, add sections, move and duplicate frames; undo any edit.
@@ -26,12 +33,12 @@ then see [Installing](docs/guide/installing.md).
 ## Documentation
 
 - [Guide](docs/guide/getting-started.md): using the app.
-- [beambu](docs/beambu/index.md): the command line.
+- [`beambu`](docs/beambu/index.md): the command line tool.
 - [Developers](docs/develop/index.md): building it from source, how the
   code is laid out, the tests.
 
-The documentation is built into a site with Zensical;
-[Writing these docs](docs/develop/writing-docs.md) explains how.
+[Writing these docs](docs/develop/writing-docs.md) explains how documentation
+is built.
 
 ## License
 
