@@ -1,0 +1,34 @@
+---
+# Bugprone, concurrency, coroutine and lambda-capture checks, and one
+# declaration per line. src/ and tools/ are clean.
+# Run: run-clang-tidy -p build/llvm src tools
+#
+# Left out:
+# - bugprone-easily-swappable-parameters flags every function taking two
+#   values of one type. A distinct type for each would cost more than the
+#   check finds.
+# - bugprone-exception-escape flags Qt slot and thread lambdas, where only
+#   running out of memory can throw, and that ends the program anyway.
+#
+# The coroutine checks matter because a lambda coroutine's captures die
+# with the lambda, not the coroutine, and a lock held across co_await
+# can deadlock.
+Checks: >
+  -*,
+  bugprone-*,
+  concurrency-*,
+  cppcoreguidelines-avoid-capturing-lambda-coroutines,
+  cppcoreguidelines-avoid-reference-coroutine-parameters,
+  cppcoreguidelines-misleading-capture-default-by-value,
+  cppcoreguidelines-no-suspend-with-lock,
+  misc-coroutine-hostile-raii,
+  readability-isolate-declaration,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(src|tools)/.*'
+CheckOptions:
+  # std::from_chars reports success as std::errc{}. Through `import std`,
+  # libc++ names it std::__1::errc.
+  bugprone-invalid-enum-default-initialization.IgnoredEnums: '::std::errc;::std::__1::errc'
+...

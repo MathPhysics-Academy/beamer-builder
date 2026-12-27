@@ -1,0 +1,4 @@
+\usetheme[height=3ex]{Madrid}
+\usecolortheme{beaver}
+\setbeamercolor{title}{fg=red!50!black}
+\setbeamertemplate{navigation symbols}{}

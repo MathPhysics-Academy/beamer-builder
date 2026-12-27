@@ -1,0 +1,58 @@
+\documentclass{beamer}
+% Frames TeX makes that are not written in the body: a contents frame
+% before each section, a part page, and two frames before each subsection
+% once that hook is set. The empty optional argument: nothing for starred
+% sections.
+\AtBeginSection[]{%
+  \begin{frame}{Contents}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+\AtBeginPart{\frame{\partpage}}
+\title{Section hooks}
+\begin{document}
+
+\begin{frame}{Opening}
+  Before any section.
+\end{frame}
+
+\part{First part}
+\section{Square roots}
+
+\begin{frame}{Roots}
+  The square root of two is irrational.
+\end{frame}
+
+\section*{Unnumbered}
+
+\begin{frame}{Aside}
+  A starred section makes no contents frame here.
+\end{frame}
+
+\subsection{Before the hook}
+
+\begin{frame}{Early}
+  No subsection hook is set yet.
+\end{frame}
+
+\AtBeginSubsection{%
+  % \begin{frame}{Not a frame: a comment}\end{frame}
+  \begin{frame}<1-2>{Where we are}
+    \tableofcontents[currentsubsection]
+  \end{frame}
+  \begin{frame}{Second}
+    And one more.
+  \end{frame}
+}
+
+\section{Ramanujan}
+\subsection{Tau}
+
+\begin{frame}{Tau}
+  \begin{itemize}
+    \item<1-> First
+    \item<2-> Second
+  \end{itemize}
+\end{frame}
+
+\end{document}

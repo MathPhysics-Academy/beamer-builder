@@ -1,0 +1,59 @@
+% see
+% tex.stackexchange.com/questions/54993
+%                      /how-to-use-the-standalone-package-in-beamer
+\documentclass{standalone}
+\usepackage[subpreambles=false]{standalone}
+\usepackage{bm, listings}
+
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{rgb}{0.9,0.9,0.9}
+\definecolor{deepgold}{RGB}{255,198,0}
+\definecolor{csudarkgray}{rgb}{0.2,0.2,0.2}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{deepgold},
+	emphstyle=\ttfamily\color{deepgold},    % Custom highlighting style
+	stringstyle=\color{deepgold},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+\setbeamercolor{palette primary}{bg=deepgold,fg=white}
+\setbeamercolor{palette secondary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=deepgold,fg=csudarkgray}
+\setbeamercolor{structure}{fg=deepgold} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=deepgold} % TOC sections
+\setbeamercolor{block body example}{bg=deepgold!20!white}
+\setbeamercolor{block title example}{fg=deepgold, bg=deepgold!40!white}
+
+\begin{document}
+
+\subsection{Examples of vector spaces}
+	\begin{frame}
+		\frametitle{Examples of vector spaces}
+		\begin{itemize}
+			\uncover<2->{\item the real numbers $\mathbb{R}$ form a one-dimensional vector space under addition of real numbers, with group action given by multiplication of real numbers}
+			\uncover<3->{\item 3-dimensional Euclidean space $\mathbb{R}^3$ that we're all intuitively used to, whose elements look like $\mathbf{v} = (v_1, v_2, v_3)$, where each $v_i$ in $\mathbb{R}$, and with group action again given by multiplication of $\mathbf{v}$ by a real number $a$ in $\mathbb{R}$}
+				\begin{itemize}
+					\uncover<4->{\item  for $a$ in $\mathbb{R}$, and $\bm{u}, \bm{v}$ in $\mathbb{R}^3$, vector addition and scalar multiplication look like:
+					\vspace{-0.75em}
+					\[
+						a \bm{u} + \bm{v} = a (u_1, u_2, u_3) + (v_1, v_2, v_3) = (a u_1 + v_1, a u_2 + v_2, a u_3 + v_3)
+					\]}
+				\end{itemize}
+			\uncover<5>{\vspace{-2em}\item colors form a 3-dimensional vector space, one dimension for each primary color (green is often used over yellow, e.g. RGB)}
+		\end{itemize}
+	\end{frame}
+\end{document}

@@ -1,0 +1,41 @@
+# Build trees: CMakePresets.json puts each under build/<preset>.
+build/
+
+# Machine-specific presets (compiler paths), kept out of the repository.
+CMakeUserPresets.json
+
+# Editors and language servers.
+compile_commands.json
+.cache/
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS Finder.
+.DS_Store
+
+# LaTeX by-products, should a deck in the tree be built by hand. The app
+# and the tests build in a shadow copy under build/, so these do not
+# normally appear. *.log and *.out are left out: too general a name.
+*.aux
+*.nav
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# The docs site (mkdocs.yml): Zensical's output, and the pages made from
+# the man pages by cmake/docs-man.cmake.
+site/
+docs/beambu/reference.md
+docs/guide/command-line.md
+
+# The docs site's own Python, for previewing it (docs/develop/writing-docs.md).
+.venv-docs/

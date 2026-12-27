@@ -1,0 +1,40 @@
+\documentclass{beamer}
+\usepackage{tikz}
+\begin{document}
+\begin{frame} \begin{itemize}[<+->]\item a\item b\end{itemize}\pause c \end{frame}
+\begin{frame} \begin{itemize}[<+->]\item a
+\begin{itemize}\item b\item c\end{itemize}\end{itemize} \end{frame}
+\begin{frame} \pause[4] x \end{frame}
+\begin{frame} \begin{enumerate}[<+->]
+\item a
+\item b
+\item<5> c
+\item d
+\end{enumerate} \end{frame}
+\begin{frame} \alt<2>{a}{b}\temporal<3>{a}{b}{c} \end{frame}
+\begin{frame} \textbf<3>{x} \end{frame}
+\begin{frame} \frametitle<2>[Short]{Long title} \end{frame}
+\begin{frame} \begin{block}<2->{A title}
+inside
+\end{block}
+\begin{alertblock}{Careful}<3>
+x
+\end{alertblock} \end{frame}
+\begin{frame} a
+\onslide<2->
+b
+\onslide<3->{c} \end{frame}
+\begin{frame} \begin{tikzpicture}\node<2-> {a};\end{tikzpicture} \end{frame}
+\begin{frame} \only<2>{intro
+\begin{itemize}\item x\end{itemize}} \end{frame}
+\begin{frame} $\alpha<3>2$ \end{frame}
+\begin{frame} \includegraphics<2>[width=1cm]{example-image} \end{frame}
+\begin{frame} a
+\pause
+b
+\pause
+
+c \end{frame}
+\begin{frame} see \only<2>{this} and \alert<3>{that} \end{frame}
+\begin{frame} \begin{itemize}\item one \item<2-> two \item<3>[lab] three\end{itemize} \end{frame}
+\end{document}

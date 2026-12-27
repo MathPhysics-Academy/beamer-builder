@@ -1,0 +1,49 @@
+; The installer's PATH page. A copy of CMake's NSIS.InstallOptions.ini.in
+; (BSD-3-Clause, Kitware), reworded to name beambu, which
+; CPACK_MODULE_PATH finds first.
+[Settings]
+NumFields=5
+
+[Field 1]
+Type=label
+Text=beambu is Beamer Builder on the command line. With its folder on the PATH, any terminal runs it by name.
+Left=0
+Right=-1
+Top=0
+Bottom=20
+
+[Field 2]
+Type=radiobutton
+Text=Do not add beambu to the PATH
+Left=0
+Right=-1
+Top=30
+Bottom=40
+State=1
+
+[Field 3]
+Type=radiobutton
+Text=Add beambu to the PATH for all users
+Left=0
+Right=-1
+Top=40
+Bottom=50
+State=0
+
+[Field 4]
+Type=radiobutton
+Text=Add beambu to the PATH for the current user
+Left=0
+Right=-1
+Top=50
+Bottom=60
+State=0
+
+[Field 5]
+Type=CheckBox
+Text=Create a Beamer Builder icon on the desktop
+Left=0
+Right=-1
+Top=80
+Bottom=90
+State=0

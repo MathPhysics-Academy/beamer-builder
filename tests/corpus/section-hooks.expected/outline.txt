@@ -1,0 +1,43 @@
+Title:     Section hooks
+Class:     beamer
+Frames:    5, slides: 6
+Made by section hooks: 5 more frames
+
+Frame 1 "Opening"  (1 slide)  section-hooks.tex:15
+    text     Before any section.
+
+part: First part
+
+Made by \AtBeginPart  section-hooks.tex:11
+
+section: Square roots
+
+Made by \AtBeginSection "Contents"  section-hooks.tex:6
+
+Frame 2 "Roots"  (1 slide)  section-hooks.tex:22
+    text     The square root of two is irrational.
+
+section: Unnumbered
+
+Frame 3 "Aside"  (1 slide)  section-hooks.tex:28
+    text     A starred section makes no contents frame here.
+
+  subsection: Before the hook
+
+Frame 4 "Early"  (1 slide)  section-hooks.tex:34
+    text     No subsection hook is set yet.
+
+section: Ramanujan
+
+Made by \AtBeginSection "Contents"  section-hooks.tex:6
+
+  subsection: Tau
+
+Made by \AtBeginSubsection "Where we are"  section-hooks.tex:38
+
+Made by \AtBeginSubsection "Second"  section-hooks.tex:38
+
+Frame 5 "Tau"  (2 slides)  section-hooks.tex:51
+    itemize
+      item     First  [slides 1-]
+      item     Second  [slides 2-]

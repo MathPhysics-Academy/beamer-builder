@@ -1,0 +1,62 @@
+% see
+% tex.stackexchange.com/questions/54993
+%                      /how-to-use-the-standalone-package-in-beamer
+\documentclass{standalone}
+\usepackage[subpreambles=false]{standalone}
+\usepackage{bm, listings}
+
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{rgb}{0.9,0.9,0.9}
+\definecolor{deepgold}{RGB}{255,198,0}
+\definecolor{csudarkgray}{rgb}{0.2,0.2,0.2}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{deepgold},
+	emphstyle=\ttfamily\color{deepgold},    % Custom highlighting style
+	stringstyle=\color{deepgold},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+\setbeamercolor{palette primary}{bg=deepgold,fg=white}
+\setbeamercolor{palette secondary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=deepgold,fg=csudarkgray}
+\setbeamercolor{structure}{fg=deepgold} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=deepgold} % TOC sections
+\setbeamercolor{block body example}{bg=deepgold!20!white}
+\setbeamercolor{block title example}{fg=deepgold, bg=deepgold!40!white}
+
+\begin{document}
+
+\subsection{The dreaded 8 axioms}
+	\begin{frame}
+		\frametitle{Common textbook definition of a vector space}
+		A \emph{vector space} is a nonempty set $V$ of \emph{vectors} along with two operations:
+		\uncover<2->{\emph{vector addition} $+$ satisfying
+		\begin{itemize}
+			\item[VS1] for any two elements $\bm{u}, \bm{v}$ in $V$, $\bm{u} + \bm{v} = \bm{v} + \bm{u}$
+			\item[VS2] for any three elements $\bm{u}, \bm{v}, \bm{w}$ in $V$, $\bm{u} + (\bm{v} + \bm{w}) = (\bm{u} + \bm{v}) + \bm{w}$ 
+			\item[VS3] there is a \emph{zero} vector $\bm{0}$ in $V$ such that $\bm{0} + \bm{v} = \bm{v} + \bm{0} = \bm{v}$
+			\item[VS4] every element $\bm{v}$ in $V$ has an \emph{inverse} $-\bm{v}$ such that $\bm{v} + (-\bm{v}) = (-\bm{v}) + \bm{v} = \bm{0}$
+		\end{itemize}}
+		\uncover<3->{and \emph{scalar multiplication} $\cdot$ (by real or complex numbers) satisfying
+		\begin{itemize}
+			\item[VS5] for $\bm{u}, \bm{v}$ in $V$ and a real number $a$: $a (\bm{u} + \bm{v}) = a \bm{u} + a \bm{v}$
+			\item[VS6] for $\bm{v}$ in $V$ and two real numbers $a, b$: $(a + b) \bm{v} = a \bm{v}+ b \bm{v}$
+			\item[VS7] for $\bm{v}$ in $V$ and two real numbers $a, b$: $a (b \bm{v}) = (a b) \bm{v}$
+			\item[VS8] the real number $1$ acts on $\bm{v}$ in $V$ as $1 \cdot \bm{v} = \bm{v}\cdot 1 = \bm{v}$
+		\end{itemize}}
+	\end{frame}
+\end{document}

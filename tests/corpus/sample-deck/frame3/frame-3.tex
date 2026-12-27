@@ -1,0 +1,57 @@
+% see
+% tex.stackexchange.com/questions/54993
+%                      /how-to-use-the-standalone-package-in-beamer
+\documentclass{standalone}
+\usepackage[subpreambles=false]{standalone}
+
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{rgb}{0.9,0.9,0.9}
+\definecolor{deepgold}{RGB}{125,25,34}
+\definecolor{csudarkgray}{rgb}{0.2,0.2,0.2}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{deepgold},
+	emphstyle=\ttfamily\color{deepgold},    % Custom highlighting style
+	stringstyle=\color{deepgold},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+\setbeamercolor{palette primary}{bg=deepgold,fg=white}
+\setbeamercolor{palette secondary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=deepgold,fg=csudarkgray}
+\setbeamercolor{structure}{fg=deepgold} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=deepgold} % TOC sections
+\setbeamercolor{block body example}{bg=deepgold!20!white}
+\setbeamercolor{block title example}{fg=deepgold, bg=deepgold!40!white}
+
+\begin{document}
+
+\section{A personal anecdote}
+	\begin{frame}
+		\frametitle{Personal anecdote from the author}
+		
+		\begin{itemize}
+			\uncover<2->{\item My first exposure to ``programming'' happened in my freshman physics course with a popular Python package VPython}
+			
+			\uncover<3->{\item Some years and degrees later I find myself on the teaching end of the stick as a graduate student in a physics department}
+			
+			\uncover<4->{\item I want to expose students to things seemingly outside their imaginations, just as I had hoped to be as a first-year}
+			
+			\uncover<5>{\item How can I better engage students unfamiliar with vectors or programming?}
+		\end{itemize}
+		
+	\end{frame}
+\end{document}

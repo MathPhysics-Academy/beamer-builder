@@ -1,0 +1,674 @@
+.TH BEAMBU 1 2026-12-25 "Beamer Builder @PROJECT_VERSION@" "User Commands"
+.SH NAME
+beambu \- Beamer Builder on the command line: read, build and edit a Beamer deck
+.SH SYNOPSIS
+.B beambu outline
+.RB [ \-\-paths ]
+.I root.tex
+.br
+.B beambu build
+.I root.tex
+.RI [ "build options" ]
+.br
+.B beambu edit
+.I root.tex frame action
+.RI [ arguments ]
+.RB [ \-\-write ]
+.RB [ \-\-build ]
+.RI [ "build options" ]
+.br
+.B beambu edit
+.I root.tex
+.B \-\-section
+.I n
+.B rename
+.I title
+|
+.B delete
+.RB [ \-\-write ]
+.RB [ \-\-build ]
+.RI [ "build options" ]
+.br
+.B beambu locate
+.I root.tex page x y
+.br
+.B beambu locate
+.I root.tex frame
+.B \-\-block
+.I path
+.br
+.B beambu locate
+.I root.tex
+.B \-\-words
+.I page
+.br
+.B beambu export
+.I root.tex
+.BR \-\-handout [ =1 | 2 | 4 ]
+|
+.B \-\-notes
+|
+.B \-\-notes\-beside
+.RB [ \-\-paper
+.BR a4 | letter ]
+.B \-\-to
+.I file.pdf
+.RI [ "build options" ]
+.br
+.B beambu new
+.I folder
+.RB [ \-\-layout
+.BR single | sections | frames ]
+.RB [ \-\-title
+.IR text ]
+.RB [ \-\-author
+.IR text ]
+.RB [ \-\-theme
+.IR name ]
+.RB [ \-\-name
+.IR file ]
+.RB [ \-\-narrow ]
+.br
+.B beambu themes
+.br
+.B beambu options
+.I root.tex
+.RB [ \-\-all ]
+.br
+.B beambu catalog
+.br
+.B beambu version
+.SH DESCRIPTION
+.B beambu
+does from a terminal what the Beamer Builder app does in its window.
+It reads a LaTeX Beamer deck and prints its frames, builds it with TeX
+and reports the result against the source, changes one thing in a frame
+and shows the change as a diff, and says which line of the source drew a
+given point of a page.
+.PP
+It reads the deck's source directly and never needs the app to be
+running.
+.B outline
+and
+.B edit
+without
+.B \-\-build
+do not need TeX at all.
+.PP
+.I root.tex
+is the file TeX is run on.
+Files it brings in with \einput, \einclude and the like are read with
+it, and a frame in one of them is edited in that file.
+.SS Frames, blocks and paths
+A
+.I frame
+is given by its number, counted from 1 in the order the frames are
+presented.
+.PP
+The things inside a frame (a list, an item, a block, a column, a
+picture) are
+.IR blocks .
+A block is named by a
+.IR path :
+its number among its siblings, counted from 1, with a dot for each level
+down.
+.B 2
+is the second block of the frame;
+.B 2.1
+is the first item of that block.
+.B beambu outline \-\-paths
+prints every path, so run it first and copy the path from there.
+.PP
+Sections and subsections are numbered together, from 1 in the order they
+are presented:
+.B beambu outline \-\-paths
+prints each one's number, as
+.BR "section 2" " or " "subsection 3" .
+.SH COMMANDS
+.TP
+.BR outline " [" \-\-paths "] " \fIroot.tex\fR
+Print the deck's title, author, date and class, then each section and
+frame with its title, how many slides it makes, and the file and line it
+starts at.
+With
+.BR \-\-paths ,
+also print each block of each frame with its path, its kind and the
+start of its text, and each section's number.
+.TP
+.BR build " \fIroot.tex\fR [\fIbuild options\fR]"
+Build the deck with TeX and print which engine ran and why, how long it
+took, where the PDF is and how many pages it has, and each of TeX's
+errors and warnings with the file, line and frame of the source it
+belongs to.
+The deck is built in a copy of its folder, so no TeX by-products are
+left beside the source.
+TeX is run as often as the deck needs, with the bibliography program in
+between when there are citations.
+.TP
+.BR edit " \fIroot.tex frame action\fR [\fIarguments\fR] [" \-\-write "] [" \-\-build "]"
+Make one change to frame number
+.I frame
+and print it as a diff.
+Nothing is written unless
+.B \-\-write
+is given; see
+.B EDIT ACTIONS
+for the actions.
+.RS
+.TP
+.B \-\-write
+Save the change.
+A file is saved only if it has not changed on disk since
+.B beambu
+read it.
+.TP
+.B \-\-build
+Build the deck with the change in it, whether or not it is saved, and
+report as
+.B build
+does.
+Giving any build option implies
+.BR \-\-build .
+If the build fails, nothing is written even with
+.BR \-\-write .
+.TP
+.B \-\-remove
+With
+.BR title ,
+.BR subtitle ,
+.B option
+and
+.BR appears :
+take the thing away instead of setting it.
+.RE
+.TP
+.BR edit " \fIroot.tex\fR " \-\-section " \fIn\fR " rename " \fItitle\fR | " delete
+Rename or delete section or subsection number
+.IR n ,
+as the window's Frames list does, and print the change as a diff.
+.B delete
+takes away the \esection line alone; its frames join the section
+before.
+.BR \-\-write ,
+.B \-\-build
+and the build options are as for an edit of a frame.
+.TP
+.BR locate " \fIroot.tex page x y\fR"
+Say what is drawn at a point of a page of the PDF: the file and line,
+the frame, and the block with the start of its text.
+.I x
+and
+.I y
+are in points (1/72 inch) from the top-left corner of the page.
+.TP
+.BR locate " \fIroot.tex frame\fR " \-\-block " \fIpath\fR"
+The other way round: print the rectangle a block is drawn in, on each
+page it appears on, in the same points.
+.TP
+.BR locate " \fIroot.tex\fR " \-\-words " \fIpage\fR"
+Print every word on a page with the point at its center and the place in
+the source it comes from.
+A dash means nothing in the deck's source drew that word (a page number
+drawn by the theme, for example).
+.IP
+Every form of
+.B locate
+builds the deck twice, once as written and once as a hidden copy with
+marks for locating, so it takes about twice as long as
+.BR build .
+It accepts the build options.
+.TP
+.BR export " \fIroot.tex\fR \fIkind\fR " \-\-to " \fIfile.pdf\fR"
+Build a variant of the deck and write its PDF to
+.IR file.pdf .
+Only a copy's preamble is changed; the deck itself is not touched.
+Exactly one kind must be given:
+.RS
+.TP
+.BR \-\-handout [ =1 | 2 | 4 ]
+A handout: one page for each frame, overlays collapsed.
+With
+.B =2
+or
+.BR =4 ,
+that many frames on each sheet of paper.
+.TP
+.B \-\-notes
+The slides, with their notes pages after them.
+.TP
+.B \-\-notes\-beside
+Each slide with its notes beside it, on a page twice as wide.
+.TP
+.BR \-\-paper " " a4 | letter
+The paper for a handout of 2 or 4 to a sheet.
+.RE
+.IP
+.B export
+accepts the build options.
+.TP
+.BR new " \fIfolder\fR [\fIoptions\fR]"
+Write a new deck into
+.I folder
+and print the path of each file made.
+.RS
+.TP
+.BR \-\-layout " " single | sections | frames
+.B single
+(the default) is one file.
+.B sections
+is a
+.I main.tex
+with one file for each section in
+.IR sections/ .
+.B frames
+is a
+.I main.tex
+with one file for each frame.
+.TP
+.BI \-\-title " text"
+The talk's title.
+Default: Title.
+.TP
+.BI \-\-author " text"
+The author.
+.TP
+.BI \-\-theme " name"
+A Beamer theme, by the name \eusetheme takes;
+.B default
+for Beamer's own.
+.TP
+.BI \-\-name " file"
+The root file's name without
+.IR .tex ,
+for the
+.B single
+layout.
+Default: talk.
+The other layouts always use
+.IR main.tex .
+.TP
+.B \-\-narrow
+4:3 slides instead of 16:9.
+.RE
+.TP
+.B themes
+Print the Beamer themes the TeX on this computer can load, one name a
+line.
+Needs TeX's
+.BR kpsewhich .
+.TP
+.BR options " \fIroot.tex\fR [" \-\-all ]
+For each theme line of the deck (\eusetheme, \eusecolortheme and so on),
+print the options that theme declares and what each takes: nothing, true
+or false, one of a list, or a value.
+With
+.BR \-\-all ,
+also the Beamer templates and fonts the deck's themes define.
+.TP
+.B catalog
+Print every Beamer command and environment
+.B beambu
+knows, with its kind, where it applies, and whether it can be edited or
+only shown.
+.TP
+.BR version ", " \-\-version
+Print the version, the commit it was built from, and the compiler.
+.SH EDIT ACTIONS
+Each acts on the frame named on the command line.
+A
+.I position
+is counted from 1.
+.TP
+.BI title " text"
+Set the frame's title.
+.B title \-\-remove
+takes it away.
+.TP
+.BI subtitle " text"
+Set the frame's subtitle.
+.B subtitle \-\-remove
+takes it away.
+.TP
+.BI option " key\fR[\fB=\fIvalue\fR]"
+Set an option of the frame, such as
+.B fragile
+or
+.BR label=intro .
+.BI option " key " \-\-remove
+takes it away.
+.TP
+.BI content " path text"
+Replace the text of a block.
+.TP
+.BI appears " path spec"
+Set the slides a block appears on.
+.I spec
+is a Beamer overlay specification without its angle brackets:
+.B 2\-
+for "from the second slide on",
+.B 1,3
+for the first and third.
+.BI appears " path " \-\-remove
+makes the block appear on every slide again.
+.TP
+.BI item\-insert " list\-path position text"
+Add an item to a list, so that it becomes item number
+.IR position .
+.TP
+.BI item\-delete " item\-path"
+Delete an item.
+.TP
+.BI item\-move " item\-path position"
+Move an item to just before the item now at
+.IR position .
+One more than the number of items moves it to the end.
+So in a list of three,
+.B item\-move 1.1 3
+makes the first item the second, and
+.B item\-move 1.1 4
+makes it the last.
+.TP
+.BI rename " path name"
+Change the environment a block is written in, both its \ebegin and its
+\eend: an
+.B itemize
+into an
+.BR enumerate ,
+a
+.B block
+into an
+.BR alertblock .
+.TP
+.BI align " path " left\fR|\fBcenter\fR|\fBright\fR|\fBdefault
+Align a block to the left, the center or the right, as the window's
+Format sidebar does: the block is put in a
+.BR flushleft ,
+.B center
+or
+.B flushright
+environment, or the one it is in is renamed.
+.B default
+takes the environment away again.
+When the environment holds other blocks too, they change with it.
+.TP
+.BI insert\-before " path kind"
+Insert a new block just before the block at
+.IR path ,
+as the window's Insert Before menu does: an item before an item, or at the
+start of a list; anything else before the block (before the list, for an
+item).
+.I kind
+is
+.BR item ,
+.BR bullets ,
+.BR numbers ,
+.BR text ,
+.BR block ,
+.BR equation ,
+.BR columns ,
+.BR table ,
+.BR code ,
+.BI image " file"\fR,
+.BR rectangle ,
+.BR rounded\-rectangle ,
+.BR circle ,
+.BR arrow ,
+.B line
+or
+.BR diagram .
+The new block holds the words the window's Insert menu writes, to be
+changed with
+.BR content .
+An image's
+.I file
+is named as TeX finds it, from the root file's folder; an absolute path is
+made relative to that folder.
+Code makes the frame
+.B fragile
+and the deck load
+.BR listings ;
+a shape or a diagram makes the deck load
+.BR tikz .
+.TP
+.BI insert\-after " path kind"
+Insert a new block just after the block at
+.IR path ,
+as the window's Insert menu does: an item after an item, or at the end of
+a list; anything else after the block (after the list, for an item).
+.I kind
+is as for
+.BR insert\-before .
+.TP
+.BI section " title"
+Add a new section, titled
+.IR title ,
+just before the frame.
+Its \esection line goes before the frame in the frame's file, never in
+a new file.
+When only blank lines and comments come before the frame in its file
+(and, for a section, other section lines), the line goes up to the file
+that includes it, before the \einput, and on up while the same is true
+there.
+.TP
+.BI subsection " title"
+The same for a subsection.
+.TP
+.B frame\-delete
+Delete the frame.
+.TP
+.B frame\-duplicate
+Add a copy of the frame straight after it.
+.TP
+.BI frame\-move " position"
+Move the frame to just before the frame now at
+.IR position ,
+counted as for
+.BR item\-move :
+one more than the number of frames moves it to the end.
+.SH BUILD OPTIONS
+Accepted by
+.BR build ,
+.BR edit ,
+.B locate
+and
+.BR export .
+.TP
+.BI \-\-engine " name"
+The TeX engine:
+.BR pdflatex ,
+.BR xelatex ,
+.B lualatex
+or
+.BR uplatex .
+Without it, the engine is the one the deck's
+.B "% !TEX program"
+line names, else the one its
+.I latexmkrc
+names, else a guess from the packages it loads, else pdflatex.
+A guess is said to be one in the output.
+.TP
+.BI \-\-tex\-dir " folder"
+Look for TeX's programs in
+.I folder
+before the usual places.
+May be given more than once.
+.TP
+.BI \-\-out " folder"
+Build in
+.IR folder .
+Default: a folder for this deck under
+.I beamer\-builder
+in the system's temporary folder; a later build of the same deck uses
+the same one.
+.TP
+.BI \-\-timeout " seconds"
+The longest one run of TeX may take.
+Default: 300.
+.TP
+.BR \-\-programs " " none | safe | any
+What the deck's TeX may run with \ewrite18:
+nothing (the default), the programs on TeX's own safe list, or any
+program.
+Use
+.B any
+only for a deck you trust: it lets the deck run commands as you.
+.SH EXIT STATUS
+.TP
+.B 0
+Done.
+For
+.BR build ,
+.B export
+and
+.BR "edit \-\-build" :
+the build made a PDF with no errors.
+.TP
+.B 1
+It could not be done: the deck could not be read, the frame or block
+does not exist, the edit does not apply, or the build had errors.
+The reason is on standard error after
+.BR beambu: ;
+a build's own messages are on standard output.
+.TP
+.B 2
+The command line was wrong.
+The usage is printed on standard error.
+.TP
+.B 130
+Interrupted (Ctrl\-C, or a TERM signal).
+The build in progress is stopped, TeX with it.
+.SH ENVIRONMENT
+.TP
+.B PATH
+Where TeX's programs are looked for, after any
+.B \-\-tex\-dir
+folder.
+.TP
+.B BEAMER_BUILDER_TEMPLATES
+The folder of themes that
+.B new \-\-theme
+copies from when the theme is one Beamer Builder carries.
+Unset, the ones installed with
+.BR beambu :
+the app's own, which
+.B beambu \-\-version
+names.
+.SH EXAMPLES
+Start a deck and see what is in it:
+.PP
+.RS
+.EX
+$ beambu new fruit \-\-title Fruit \-\-author "A. Writer"
+fruit/talk.tex
+$ beambu outline \-\-paths fruit/talk.tex
+Title:     Fruit
+Author:    A. Writer
+Date:      \etoday
+Class:     beamer [aspectratio=169]
+Frames:    3, slides: 3
+
+Frame 1  (1 slide)  talk.tex:10
+    1       titlepage
+
+section: Introduction
+
+Frame 2 "Introduction"  (1 slide)  talk.tex:16
+    1       itemize
+      1.1     item     The question
+      1.2     item     Why it matters
+      1.3     item     What follows
+\&...
+.EE
+.RE
+.PP
+See a change before making it, then make it:
+.PP
+.RS
+.EX
+$ beambu edit fruit/talk.tex 2 title Pears
+@@ talk.tex:16 @@
+\-\ebegin{frame}{Introduction}
++\ebegin{frame}{Pears}
+$ beambu edit fruit/talk.tex 2 title Pears \-\-write
+.EE
+.RE
+.PP
+Make the second item of frame 2 appear from the second slide on, and
+save it only if the deck still builds:
+.PP
+.RS
+.EX
+$ beambu edit fruit/talk.tex 2 appears 1.2 2\- \-\-build \-\-write
+.EE
+.RE
+.PP
+Add an item as the second of the list, and turn the list into a
+numbered one:
+.PP
+.RS
+.EX
+$ beambu edit fruit/talk.tex 2 item\-insert 1 2 "A new point" \-\-write
+$ beambu edit fruit/talk.tex 2 rename 1 enumerate \-\-write
+.EE
+.RE
+.PP
+Build with XeLaTeX and keep the build folder somewhere known:
+.PP
+.RS
+.EX
+$ beambu build fruit/talk.tex \-\-engine xelatex \-\-out /tmp/fruit\-build
+talk.tex with /usr/bin/xelatex in 2.4 s, 2 runs
+PDF: /tmp/fruit\-build/out/talk.pdf (3 pages)
+Frames: 3, slides as the reader counted
+.EE
+.RE
+.PP
+Find the source of whatever is drawn 60 points in and 60 points down on
+page 2:
+.PP
+.RS
+.EX
+$ beambu locate fruit/talk.tex 2 60 60
+talk.tex:22, frame 2
+.EE
+.RE
+.PP
+A handout, four frames to a sheet of A4:
+.PP
+.RS
+.EX
+$ beambu export fruit/talk.tex \-\-handout=4 \-\-paper a4 \-\-to handout.pdf
+.EE
+.RE
+.SH NOTES
+.B beambu edit
+changes only what it is asked to: the rest of the file, its spacing and
+comments included, stays byte for byte as it was.
+An edit it cannot make safely is refused with the reason, not guessed
+at.
+.SH INSTALLING
+.B beambu
+comes with Beamer Builder.
+On Linux the package puts it on the search path as
+.IR /usr/bin/beambu .
+On Windows it is beside the app in its
+.I bin
+folder, which the installer adds to the PATH if asked.
+On macOS it is inside the app, as
+.IR "Beamer Builder.app/Contents/MacOS/beambu" ;
+.B Install the beambu Command
+(in the Beamer Builder menu) links it into
+.IR /usr/local/bin ,
+as does, in a terminal:
+.PP
+.RS
+.EX
+sudo ln \-s "/Applications/Beamer Builder.app/Contents/MacOS/beambu" /usr/local/bin/beambu
+.EE
+.RE
+.SH SEE ALSO
+.BR beamer\-builder (1),
+.BR pdflatex (1),
+.BR xelatex (1),
+.BR lualatex (1),
+.BR kpsewhich (1)

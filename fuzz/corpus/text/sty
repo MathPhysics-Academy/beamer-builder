@@ -1,0 +1,4 @@
+\DeclareOptionBeamer{height}[2.5ex]{\def\h{#1}}
+\DeclareOptionBeamer{compress}{\beamer@compresstrue}
+% a comment \DeclareOptionBeamer{no}
+\ProcessOptionsBeamer

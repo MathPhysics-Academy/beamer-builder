@@ -1,0 +1,634 @@
+# Build and test on every pull request and on pushes to main.
+#
+# Clang 23 with libc++ for `import std`, CMake 4.4.5 and Ninja, as on
+# developer machines. Capy and Corosio are built first with each job's
+# sanitizers.
+#
+# The window needs Qt's own build, so it is built only where the C++
+# library matches: MSVC on Windows, GCC 16 with libstdc++ on Linux, and
+# Homebrew Clang with libc++ on macOS. The Linux Clang jobs keep libc++ for
+# their sanitizers and build no window.
+#
+# Package jobs build Release, as shipped. The sanitizer and plain Linux
+# jobs stay Debug so `require` checks run. The Linux Release job catches
+# what only optimized builds show, such as -O2 warnings and _FORTIFY_SOURCE.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CMAKE_VERSION: 4.4.5
+  CMAKE_SHA256: ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0
+  CMAKE_SHA256_LINUX_ARM64: 301d5063ab259577c1b57ce5490b1aab9ea5c56dc4c822f73499553dab94925f
+  CMAKE_SHA256_WINDOWS: 326c826486d46a23cf9d5a1c9ee3a567d427bdd02c4a34071937a2a675cff004
+  LLVM_VERSION: 23
+  # PDFium from bblanchon/pdfium-binaries. That project publishes no hashes,
+  # so these are of the archives as first downloaded.
+  PDFIUM_BUILD: 8165
+  PDFIUM_SHA256_LINUX: ba7865e16c0271daab75256790be06c26272190afe6e2a70eae0bb39bb99089c
+  # GitHub's digests of the release assets, for 64-bit ARM Linux and Intel Macs.
+  PDFIUM_SHA256_LINUX_ARM64: 338f5dcc907a20331812ae8ab01b16ff18966f4a247d790c8ad8fb49029d768b
+  PDFIUM_SHA256_MAC_X64: 07285915b564e46a432a9909dbc1f15892885ca6489e3faeefc70dee77ed371a
+  PDFIUM_SHA256_WINDOWS: ca7338ae7779b8b1b82f4580305c4d762d214f8df1d54b47647fe3cc75989ded
+  # The TinyTeX release and hash the app itself pins.
+  TINYTEX_VERSION: v2026.11
+  TINYTEX_SHA256_WINDOWS: a13d14ba987873d1bdf81773f5bdfcc34537882b825dd2134f61eb6ee21d5f69
+  # macOS: hashes as their publishers give them.
+  CMAKE_SHA256_MAC: 679e77a96b9ef9484cc6c1445255fc4f84206b48a65420efbedf16bdab55fbff
+  PDFIUM_SHA256_MAC_ARM64: 112e74d717f3e0310273b70f3c8780e8a61ff11b34834124465c8305c841d350
+  TINYTEX_SHA256_MAC: a54a3a16aca1717580b1cc0e4965791487c0650a450d1502dda457dd68e41962
+
+jobs:
+  linux:
+    name: Linux, Clang ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    # clang-tidy about doubles the plain job's build.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: plain
+            sanitize: ""
+            harden: fast
+            tex: true
+            build_type: Debug
+            tidy: true
+          - name: release
+            sanitize: ""
+            harden: fast
+            tex: true
+            build_type: Release
+            tidy: false
+          - name: address and undefined-behavior sanitizers
+            sanitize: "address;undefined"
+            harden: debug
+            tex: false
+            build_type: Debug
+            tidy: false
+          - name: thread sanitizer
+            sanitize: thread
+            harden: fast
+            tex: false
+            build_type: Debug
+            tidy: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang, libc++, Ninja and OpenSSL
+        run: |
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | sudo tee /etc/apt/keyrings/llvm.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-${LLVM_VERSION} main" \
+            | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=60 \
+            clang-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} libc++-${LLVM_VERSION}-dev \
+            libc++abi-${LLVM_VERSION}-dev libclang-rt-${LLVM_VERSION}-dev \
+            ninja-build libssl-dev
+
+      - name: Install CMake ${{ env.CMAKE_VERSION }}
+        run: |
+          archive=cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
+          curl -fsSLO https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${archive}
+          echo "${CMAKE_SHA256}  ${archive}" | sha256sum --check
+          sudo tar -xzf ${archive} -C /opt
+          echo "/opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      # Beamer, TikZ and the three engines for the needs-tex tests, which
+      # are not registered without them. --no-install-recommends drops the
+      # recommended fonts, so they are named; XeLaTeX needs them for hyperref.
+      # Language support for the multilingual tests, and what the Tsinghua
+      # template needs. cm-super rather than cm-super-minimal, which has no
+      # sans serif for Beamer to use.
+      # A mirror can stall, so the install retries with a time limit.
+      - name: Install TeX
+        if: matrix.tex
+        timeout-minutes: 15
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=60 \
+            texlive-latex-recommended \
+            texlive-pictures texlive-xetex texlive-luatex \
+            texlive-fonts-recommended \
+            texlive-lang-chinese texlive-lang-cyrillic texlive-lang-other \
+            cm-super ghostscript \
+            texlive-lang-japanese
+
+      - name: Install PDFium
+        run: |
+          curl -fsSLo pdfium.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${PDFIUM_BUILD}/pdfium-linux-x64.tgz"
+          echo "${PDFIUM_SHA256_LINUX}  pdfium.tgz" | sha256sum --check
+          mkdir -p deps/pdfium
+          tar -xzf pdfium.tgz -C deps/pdfium
+
+      - name: Build Capy and Corosio
+        run: >-
+          cmake -DCLONE=deps -DPREFIX=deps/install
+          "-DSANITIZE=${{ matrix.sanitize }}"
+          "-DHARDEN=${{ matrix.harden }}"
+          -DBUILD_TYPE=${{ matrix.build_type }}
+          "-DCMAKE_ARGS=-DCMAKE_CXX_COMPILER=clang++-${LLVM_VERSION};-DCMAKE_CXX_FLAGS=-stdlib=libc++"
+          -P cmake/build-dependencies.cmake
+
+      # With tidy, a clang-tidy finding fails the build.
+      - name: Configure
+        run: >-
+          cmake -G Ninja -B build
+          "-DCMAKE_PREFIX_PATH=${{ github.workspace }}/deps/install"
+          "-DPDFium_DIR=${{ github.workspace }}/deps/pdfium"
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DCMAKE_CXX_COMPILER=clang++-${LLVM_VERSION}
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++
+          "-DDECK_SANITIZE=${{ matrix.sanitize }}"
+          "-DDECK_HARDEN=${{ matrix.harden }}"
+          "-DDECK_CLANG_TIDY=${{ matrix.tidy && format('clang-tidy-{0}', env.LLVM_VERSION) || '' }}"
+          -DDECK_WERROR=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ctest --test-dir build --output-on-failure
+
+  # Linux with the window: GCC 16 and libstdc++, matching Qt's Linux build,
+  # in the GCC project's Debian image. Qt's Gui package needs OpenGL and GLX
+  # headers to configure. Runs on x86_64 and 64-bit ARM, each making its own
+  # packages.
+  linux-gcc:
+    name: Linux ${{ matrix.arch }}, GCC 16 with the window
+    runs-on: ${{ matrix.runner }}
+    container: gcc:16.2.0
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            cmake: linux-x86_64
+            cmake_sha256: CMAKE_SHA256
+            pdfium: linux-x64
+            pdfium_sha256: PDFIUM_SHA256_LINUX
+            qt: linux
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            cmake: linux-aarch64
+            cmake_sha256: CMAKE_SHA256_LINUX_ARM64
+            pdfium: linux-arm64
+            pdfium_sha256: PDFIUM_SHA256_LINUX_ARM64
+            qt: linux-arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ninja, OpenSSL, TeX and what Qt loads
+        timeout-minutes: 20
+        run: |
+          apt-get update -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=60 \
+            ninja-build libssl-dev ca-certificates curl xz-utils dpkg-dev file rpm \
+            libgl1 libegl1 libopengl0 libxkbcommon0 libfontconfig1 \
+            libfreetype6 libdbus-1-3 libglib2.0-0t64 fonts-dejavu-core \
+            libgl-dev libglx-dev libopengl-dev libegl-dev \
+            texlive-latex-recommended \
+            texlive-pictures texlive-xetex texlive-luatex \
+            texlive-fonts-recommended \
+            texlive-lang-chinese texlive-lang-cyrillic texlive-lang-other \
+            cm-super ghostscript \
+            texlive-lang-japanese
+
+      - name: Install CMake ${{ env.CMAKE_VERSION }}
+        run: |
+          archive=cmake-${CMAKE_VERSION}-${{ matrix.cmake }}.tar.gz
+          curl -fsSLO https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${archive}
+          echo "${{ env[matrix.cmake_sha256] }}  ${archive}" | sha256sum --check
+          tar -xzf ${archive} -C /opt
+          echo "/opt/cmake-${CMAKE_VERSION}-${{ matrix.cmake }}/bin" >> "$GITHUB_PATH"
+
+      - name: Install PDFium
+        run: |
+          curl -fsSLo pdfium.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${PDFIUM_BUILD}/pdfium-${{ matrix.pdfium }}.tgz"
+          echo "${{ env[matrix.pdfium_sha256] }}  pdfium.tgz" | sha256sum --check
+          mkdir -p deps/pdfium
+          tar -xzf pdfium.tgz -C deps/pdfium
+
+      - name: Install Qt
+        run: cmake -DPREFIX=deps/qt -DPLATFORM=${{ matrix.qt }} -P cmake/install-qt.cmake
+
+      - name: Build Capy and Corosio
+        run: >-
+          cmake -DCLONE=deps -DPREFIX=deps/install -DBUILD_TYPE=Release
+          "-DCMAKE_ARGS=-DCMAKE_CXX_COMPILER=g++"
+          -P cmake/build-dependencies.cmake
+
+      - name: Configure
+        run: |
+          cmake -G Ninja -B build \
+            "-DCMAKE_PREFIX_PATH=$PWD/deps/install;$PWD/deps/qt" \
+            "-DPDFium_DIR=$PWD/deps/pdfium" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DDECK_WERROR=ON
+          # This job exists for the window, so fail if it would be left out,
+          # and show the check's compile and link from the configure log.
+          grep -q '^DECK_QT_SAME_CXX_LIBRARY:INTERNAL=1$' build/CMakeCache.txt || {
+            echo "the window would not be built: Qt not found, or its C++ library not this build's (above)"
+            awk '/DECK_QT_SAME_CXX_LIBRARY/,/^---/' build/CMakeFiles/CMakeConfigureLog.yaml | tail -120
+            exit 1
+          }
+
+      - name: Build
+        run: cmake --build build
+
+      # The window's tests run in parallel, the rest one at a time. Each set
+      # runs whatever the other's result.
+      - name: Test
+        run: |
+          if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
+            echo "the window's tests are not registered"; exit 1
+          fi
+          status=0
+          ctest --test-dir build --output-on-failure -LE app || status=1
+          ctest --test-dir build --output-on-failure -L app -j4 || status=1
+          # The .deb and the .rpm, kept a week.
+          (cd build && cpack) || status=1
+          exit $status
+
+      - name: Keep the packages
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: beamer-builder-linux-${{ matrix.arch }}
+          path: |
+            build/packages/*.deb
+            build/packages/*.rpm
+          retention-days: 7
+          if-no-files-found: warn
+
+  # Windows: MSVC with `import std`, Capy and Corosio on IOCP. The tests
+  # use their own helper programs in place of /bin/sh and the fake TeX.
+  windows:
+    name: Windows, MSVC ${{ matrix.name }}
+    runs-on: windows-2025
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: plain
+            sanitize: ""
+            harden: ""
+            tex: true
+            qt: true
+            build_type: Release
+          # MSVC has only the address sanitizer.
+          - name: address sanitizer
+            sanitize: address
+            harden: debug
+            tex: false
+            qt: false
+            build_type: Debug
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CMake ${{ env.CMAKE_VERSION }} and Ninja
+        shell: pwsh
+        run: |
+          $archive = "cmake-$env:CMAKE_VERSION-windows-x86_64.zip"
+          Invoke-WebRequest "https://github.com/Kitware/CMake/releases/download/v$env:CMAKE_VERSION/$archive" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:CMAKE_SHA256_WINDOWS) {
+            throw "checksum mismatch for $archive"
+          }
+          Expand-Archive $archive -DestinationPath C:\
+          "C:\cmake-$env:CMAKE_VERSION-windows-x86_64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          choco install ninja -y --no-progress
+
+      - name: Install PDFium
+        shell: pwsh
+        run: |
+          $archive = "pdfium.tgz"
+          Invoke-WebRequest "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F$env:PDFIUM_BUILD/pdfium-win-x64.tgz" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:PDFIUM_SHA256_WINDOWS) {
+            throw "checksum mismatch for $archive"
+          }
+          New-Item -ItemType Directory -Force deps/pdfium | Out-Null
+          tar -xzf $archive -C deps/pdfium
+
+      # The TeX the app's Download TeX for Me installs, for the needs-tex
+      # tests, which are not registered without it.
+      - name: Install TinyTeX
+        if: matrix.tex
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $archive = "TinyTeX-$env:TINYTEX_VERSION.zip"
+          Invoke-WebRequest "https://github.com/rstudio/tinytex-releases/releases/download/$env:TINYTEX_VERSION/$archive" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:TINYTEX_SHA256_WINDOWS) {
+            throw "checksum mismatch for $archive"
+          }
+          # Windows' own tar reads a .zip, as in the app. Git's tar, which
+          # may come first on the path, does not.
+          & "$env:SystemRoot\System32\tar.exe" -xf $archive -C C:\
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Test-Path C:\TinyTeX\bin\windows\pdflatex.exe)) { throw "pdflatex.exe is not where it was expected" }
+          "C:\TinyTeX\bin\windows" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Configure, build and test
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64"
+          # The same sanitizer for Capy, Corosio and the project.
+          $theirs = @()
+          $ours = @()
+          if ("${{ matrix.sanitize }}") {
+            $theirs = "-DSANITIZE=${{ matrix.sanitize }}", "-DHARDEN=${{ matrix.harden }}"
+            $ours = "-DDECK_SANITIZE=${{ matrix.sanitize }}", "-DDECK_HARDEN=${{ matrix.harden }}"
+          }
+          cmake -DCLONE=deps -DPREFIX=deps/install @theirs "-DBUILD_TYPE=${{ matrix.build_type }}" "-DCMAKE_ARGS=-DCMAKE_CXX_COMPILER=cl" -P cmake/build-dependencies.cmake
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Qt's DLLs go on the path so the window's tests can load, and be
+          # listed by CTest.
+          $prefixes = "$PWD/deps/install"
+          if ("${{ matrix.qt }}" -eq "true") {
+            cmake -DPREFIX=deps/qt -DPLATFORM=windows -P cmake/install-qt.cmake
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $prefixes = "$prefixes;$PWD/deps/qt"
+            $env:PATH = "$PWD\deps\qt\bin;$env:PATH"
+          }
+          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DCMAKE_CXX_COMPILER=cl "-DCMAKE_PREFIX_PATH=$prefixes" "-DPDFium_DIR=$PWD/deps/pdfium" -DDECK_WERROR=ON @ours
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ("${{ matrix.qt }}" -eq "true" -and -not (Select-String -Quiet -Path build/CMakeCache.txt -Pattern '^DECK_QT_SAME_CXX_LIBRARY:INTERNAL=1$')) {
+            throw "the window would not be built: Qt not found, or its C++ library not this build's (above)"
+          }
+          cmake --build build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Without openssl, fetch_local would be left out silently.
+          if (-not (ctest --test-dir build -N -R '^fetch_local$' | Select-String 'Total Tests: 1')) {
+            throw "fetch_local is not registered: openssl.exe was not found"
+          }
+          # The same for the tests that build with TeX.
+          if ("${{ matrix.tex }}" -eq "true" -and -not (ctest --test-dir build -N -R '^build_planted$' | Select-String 'Total Tests: 1')) {
+            throw "build_planted is not registered: TeX was not found"
+          }
+          # The window's tests run in parallel, the rest one at a time. Each
+          # set runs whatever the other's result.
+          if ("${{ matrix.qt }}" -eq "true" -and "${{ matrix.tex }}" -eq "true" -and -not (ctest --test-dir build -N -L app | Select-String 'Test +#')) {
+            throw "the window's tests are not registered"
+          }
+          $status = 0
+          ctest --test-dir build --output-on-failure -LE app
+          if ($LASTEXITCODE) { $status = 1 }
+          # A failing or timed-out test shows these traces. Opening a deck
+          # has hung here and nowhere else.
+          $env:DECK_TRACE = "window,session"
+          ctest --test-dir build --output-on-failure -L app -j4 --no-tests=ignore
+          if ($LASTEXITCODE) { $status = 1 }
+          # The installer, kept a week to try on a Windows computer.
+          if ("${{ matrix.qt }}" -eq "true") {
+            Push-Location build
+            cpack
+            if ($LASTEXITCODE) { $status = 1 }
+            Pop-Location
+          }
+          exit $status
+
+      - name: Keep the installer
+        if: ${{ matrix.qt && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: beamer-builder-windows
+          path: build/packages/*.exe
+          retention-days: 7
+          if-no-files-found: warn
+
+  # macOS: Homebrew's Clang 23 and libc++ for `import std`, with Qt's own
+  # universal build. One disk image each for Apple silicon and Intel.
+  # The runners are macOS 15, the oldest the app supports, because Homebrew
+  # builds the libc++ and OpenSSL the bundle carries for the macOS it runs
+  # on.
+  macos:
+    name: macOS ${{ matrix.arch }}, Clang 23 with the window
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            pdfium: mac-arm64
+            pdfium_sha256: PDFIUM_SHA256_MAC_ARM64
+          - arch: x86_64
+            runner: macos-15-intel
+            pdfium: mac-x64
+            pdfium_sha256: PDFIUM_SHA256_MAC_X64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang, Ninja and OpenSSL
+        run: |
+          brew install llvm ninja openssl@3
+          llvm=$(brew --prefix llvm)
+          # The Clang the Linux jobs use; Homebrew's llvm is its latest.
+          "$llvm/bin/clang++" --version | grep -q "clang version ${LLVM_VERSION}\." \
+            || { "$llvm/bin/clang++" --version; echo "Homebrew's Clang is not ${LLVM_VERSION}"; exit 1; }
+          {
+            echo "LLVM=$llvm"
+            echo "OPENSSL=$(brew --prefix openssl@3)"
+            echo "SDK=$(xcrun --show-sdk-path)"
+          } >> "$GITHUB_ENV"
+
+      - name: Install CMake ${{ env.CMAKE_VERSION }}
+        run: |
+          archive=cmake-${CMAKE_VERSION}-macos-universal.tar.gz
+          curl -fsSLO https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${archive}
+          echo "${CMAKE_SHA256_MAC}  ${archive}" | shasum -a 256 --check
+          tar -xzf ${archive} -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/cmake-${CMAKE_VERSION}-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+
+      - name: Install PDFium
+        run: |
+          curl -fsSLo pdfium.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${PDFIUM_BUILD}/pdfium-${{ matrix.pdfium }}.tgz"
+          echo "${{ env[matrix.pdfium_sha256] }}  pdfium.tgz" | shasum -a 256 --check
+          mkdir -p deps/pdfium
+          tar -xzf pdfium.tgz -C deps/pdfium
+
+      - name: Install TinyTeX
+        timeout-minutes: 15
+        run: |
+          archive=TinyTeX-darwin-${TINYTEX_VERSION}.tar.xz
+          curl -fsSLO "https://github.com/rstudio/tinytex-releases/releases/download/${TINYTEX_VERSION}/${archive}"
+          echo "${TINYTEX_SHA256_MAC}  ${archive}" | shasum -a 256 --check
+          mkdir -p "$RUNNER_TEMP/tinytex"
+          tar -xJf ${archive} -C "$RUNNER_TEMP/tinytex"
+          pdflatex=$(find "$RUNNER_TEMP/tinytex" -path '*/bin/*' -name pdflatex | head -1)
+          [ -n "$pdflatex" ] || { echo "pdflatex is not in the archive where expected"; exit 1; }
+          dirname "$pdflatex" >> "$GITHUB_PATH"
+
+      - name: Install Qt
+        run: cmake -DPREFIX=deps/qt -DPLATFORM=mac -P cmake/install-qt.cmake
+
+      # Homebrew's Clang with its own libc++ headers, libraries and std
+      # module, as cmake/toolchains/homebrew-llvm.cmake sets it up.
+      - name: Build Capy and Corosio
+        run: >-
+          cmake -DCLONE=deps -DPREFIX=deps/install -DBUILD_TYPE=Release
+          "-DCMAKE_ARGS=-DCMAKE_C_COMPILER=$LLVM/bin/clang;-DCMAKE_CXX_COMPILER=$LLVM/bin/clang++;-DCMAKE_OSX_SYSROOT=$SDK;-DCMAKE_CXX_FLAGS=-stdlib=libc++ -nostdinc++ -I$LLVM/include/c++/v1;-DCMAKE_EXE_LINKER_FLAGS=-L$LLVM/lib/c++ -L$LLVM/lib/unwind -lunwind;-DCMAKE_SHARED_LINKER_FLAGS=-L$LLVM/lib/c++ -L$LLVM/lib/unwind -lunwind;-DCMAKE_CXX_STDLIB_MODULES_JSON=$LLVM/lib/c++/libc++.modules.json;-DOPENSSL_ROOT_DIR=$OPENSSL"
+          -P cmake/build-dependencies.cmake
+
+      - name: Configure
+        run: |
+          link="-L$LLVM/lib/c++ -L$LLVM/lib/unwind -lunwind"
+          cmake -G Ninja -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_C_COMPILER=$LLVM/bin/clang" \
+            "-DCMAKE_CXX_COMPILER=$LLVM/bin/clang++" \
+            "-DCMAKE_OSX_SYSROOT=$SDK" \
+            "-DCMAKE_CXX_FLAGS=-stdlib=libc++ -nostdinc++ -I$LLVM/include/c++/v1" \
+            "-DCMAKE_EXE_LINKER_FLAGS=$link" \
+            "-DCMAKE_SHARED_LINKER_FLAGS=$link" \
+            "-DCMAKE_MODULE_LINKER_FLAGS=$link" \
+            "-DCMAKE_BUILD_RPATH=$LLVM/lib/c++;$LLVM/lib/unwind" \
+            "-DCMAKE_CXX_STDLIB_MODULES_JSON=$LLVM/lib/c++/libc++.modules.json" \
+            "-DCMAKE_PREFIX_PATH=$PWD/deps/install;$PWD/deps/qt" \
+            "-DOPENSSL_ROOT_DIR=$OPENSSL" \
+            "-DPDFium_DIR=$PWD/deps/pdfium" \
+            -DDECK_WERROR=ON
+          # This job exists for the window, so fail if it would be left out,
+          # and show the check's compile and link from the configure log.
+          grep -q '^DECK_QT_SAME_CXX_LIBRARY:INTERNAL=1$' build/CMakeCache.txt || {
+            echo "the window would not be built: Qt not found, or its C++ library not this build's (above)"
+            awk '/DECK_QT_SAME_CXX_LIBRARY/,/^---/' build/CMakeFiles/CMakeConfigureLog.yaml | tail -120
+            exit 1
+          }
+          ctest --test-dir build -N -R '^build_planted$' | grep -q 'Total Tests: 1' \
+            || { echo "build_planted is not registered: TeX was not found"; exit 1; }
+
+      - name: Build
+        run: cmake --build build
+
+      # The window's tests run in parallel, the rest one at a time. Each set
+      # runs whatever the other's result.
+      - name: Test
+        run: |
+          if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
+            echo "the window's tests are not registered"; exit 1
+          fi
+          status=0
+          ctest --test-dir build --output-on-failure -LE app || status=1
+          ctest --test-dir build --output-on-failure -L app -j3 || status=1
+          # The disk image, signed ad hoc, kept a week.
+          (cd build && cpack) || status=1
+          exit $status
+
+      - name: Keep the disk image
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: beamer-builder-macos-${{ matrix.arch }}
+          path: build/packages/*.dmg
+          retention-days: 7
+          if-no-files-found: warn
+
+  # Runs each fuzz target for three minutes from its corpus, under the
+  # address and undefined-behavior sanitizers. Crashes found are kept to
+  # add to the corpus once fixed.
+  fuzz:
+    name: Linux, Clang, fuzzing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang, libc++, Ninja and OpenSSL
+        run: |
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | sudo tee /etc/apt/keyrings/llvm.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-${LLVM_VERSION} main" \
+            | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=60 \
+            clang-${LLVM_VERSION} libc++-${LLVM_VERSION}-dev \
+            libc++abi-${LLVM_VERSION}-dev libclang-rt-${LLVM_VERSION}-dev \
+            ninja-build libssl-dev
+
+      - name: Install CMake ${{ env.CMAKE_VERSION }}
+        run: |
+          archive=cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
+          curl -fsSLO https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${archive}
+          echo "${CMAKE_SHA256}  ${archive}" | sha256sum --check
+          sudo tar -xzf ${archive} -C /opt
+          echo "/opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Install PDFium
+        run: |
+          curl -fsSLo pdfium.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${PDFIUM_BUILD}/pdfium-linux-x64.tgz"
+          echo "${PDFIUM_SHA256_LINUX}  pdfium.tgz" | sha256sum --check
+          mkdir -p deps/pdfium
+          tar -xzf pdfium.tgz -C deps/pdfium
+
+      - name: Build Capy and Corosio
+        run: >-
+          cmake -DCLONE=deps -DPREFIX=deps/install
+          "-DSANITIZE=address;undefined" -DHARDEN=debug
+          "-DCMAKE_ARGS=-DCMAKE_CXX_COMPILER=clang++-${LLVM_VERSION};-DCMAKE_CXX_FLAGS=-stdlib=libc++"
+          -P cmake/build-dependencies.cmake
+
+      - name: Configure and build
+        run: |
+          cmake -G Ninja -B build \
+            "-DCMAKE_PREFIX_PATH=${{ github.workspace }}/deps/install" \
+            "-DPDFium_DIR=${{ github.workspace }}/deps/pdfium" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_COMPILER=clang++-${LLVM_VERSION} \
+            -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
+            "-DDECK_SANITIZE=address;undefined" -DDECK_HARDEN=debug \
+            -DDECK_FUZZ=ON -DDECK_WERROR=ON
+          cmake --build build --target fuzz_reader fuzz_results fuzz_http fuzz_text
+
+      # -print_funcs=0 because printing new functions leaks in the
+      # sanitizer's symbolizer, and the leak check stops on it.
+      - name: Fuzz
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          mkdir -p found
+          status=0
+          for name in reader results http text; do
+            mkdir -p "work/$name"
+            build/bin/fuzz_$name -print_funcs=0 -max_total_time=180 \
+              "-artifact_prefix=found/$name-" "work/$name" "fuzz/corpus/$name" || status=1
+          done
+          exit $status
+
+      - name: Keep what was found
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-found
+          path: found/
+          retention-days: 14
+          if-no-files-found: ignore

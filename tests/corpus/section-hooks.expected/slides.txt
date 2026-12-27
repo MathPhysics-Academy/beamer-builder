@@ -1,0 +1,14 @@
+# Slides (PDF pages) per frame of section-hooks.tex, in order, every frame
+# TeX typeset; "hook" marks one a section hook made, not written in the body.
+# From \beamer@framepages in the .nav, compiled with pdfLaTeX, TeX Live 2025,
+# on 2026-11-20.
+1
+hook 1
+hook 1
+1
+1
+1
+hook 1
+hook 2
+hook 1
+2

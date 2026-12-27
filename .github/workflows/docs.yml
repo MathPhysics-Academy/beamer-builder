@@ -1,0 +1,50 @@
+# Builds the docs site with --strict, which fails on a broken link.
+# Zensical is the project's one Python tool, used only here.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - requirements-docs.txt
+      - cmake/docs-man.cmake
+      - .github/workflows/docs.yml
+  pull_request:
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - requirements-docs.txt
+      - cmake/docs-man.cmake
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mandoc
+        run: sudo apt-get update -q && sudo apt-get install -y -q mandoc
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Zensical
+        run: pip install -r requirements-docs.txt
+
+      - name: The man pages' pages
+        run: cmake -P cmake/docs-man.cmake
+
+      - name: Build
+        run: zensical build --strict

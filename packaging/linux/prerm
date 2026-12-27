@@ -1,0 +1,15 @@
+#!/bin/sh
+# Removes the links postinst made, but only on removal, not upgrade, and
+# only while they still point into /opt/beamer-builder.
+set -e
+case "$1" in
+  remove|0) ;;
+  *) exit 0 ;;
+esac
+for link in /usr/bin/beamer-builder /usr/bin/beambu /usr/share/applications/beamer-builder.desktop \
+  /usr/share/man/man1/beamer-builder.1 /usr/share/man/man1/beambu.1; do
+  case "$(readlink "$link" 2>/dev/null)" in
+    /opt/beamer-builder/*) rm -f "$link" ;;
+  esac
+done
+exit 0

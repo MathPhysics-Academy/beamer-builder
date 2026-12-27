@@ -1,0 +1,113 @@
+\documentclass{beamer}
+\usepackage[subpreambles=false]{standalone}
+\usepackage{import}
+
+\usepackage{amsfonts,amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{mathrsfs, listings}
+
+\definecolor{sadblue}{RGB}{20,120,190}
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks,
+	citecolor=blue,
+	filecolor=blue,
+	linkcolor=sadblue,
+	urlcolor=blue
+}
+\usepackage{dsfont}
+\usepackage{enumerate}
+
+\usetheme{Copenhagen}
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{RGB}{200,255,255}
+\definecolor{ruby}{RGB}{125,25,34}
+\definecolor{csudarkgray}{RGB}{180,220,220}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{ruby},
+	emphstyle=\ttfamily\color{ruby},    % Custom highlighting style
+	stringstyle=\color{ruby},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+
+\setbeamercolor{palette primary}{bg=ruby,fg=white}
+\setbeamercolor{palette secondary}{bg=ruby,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=ruby,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=ruby,fg=csudarkgray}
+\setbeamercolor{structure}{fg=ruby} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=ruby} % TOC sections
+\setbeamercolor{block body example}{bg=ruby!20!white}
+\setbeamercolor{block title example}{fg=ruby, bg=ruby!40!white}
+
+\theoremstyle{definition}
+
+\begin{document}
+
+% % % Frame 1 % % %
+\import{../frame1/}{frame-1.tex}
+% % % Frame 2 % % %
+\import{../frame2/}{frame-2.tex}
+% % % Frame 3 % % %
+\import{../frame3/}{frame-3.tex}
+% % % Frame 4 % % %
+\import{../frame4/}{frame-4.tex}
+% % % Frame 5 % % %
+\import{../frame5/}{frame-5.tex}
+% % % Frame 6 % % %
+\import{../frame6/}{frame-6.tex}
+% % % Frame 7 % % %
+\import{../frame7/}{frame-7.tex}
+% % % Frame 8 % % %
+\import{../frame8/}{frame-8.tex}
+% % % Frame 9 % % %
+\import{../frame9/}{frame-9.tex}
+% % % Frame 10 % % %
+\import{../frame10/}{frame-10.tex}
+% % % Frame 11 % % %
+\import{../frame11/}{frame-11.tex}
+% % % Frame 12 % % %
+\import{../frame12/}{frame-12.tex}
+% % % Frame 13 % % %
+\import{../frame13/}{frame-13.tex}
+% % % Frame 14 % % %
+%\import{../frame14/}{frame-14.tex}
+% % % Frame 15 % % %
+%\import{../frame15/}{frame-15.tex}
+% % % Frame 16 % % %
+%\import{../frame16/}{frame-16.tex}
+% % % Frame 17 % % %
+%\import{../frame17/}{frame-17.tex}
+% % % Frame 18 % % %
+%\import{../frame18/}{frame-18.tex}
+% % % Frame 19 % % %
+%\import{../frame19/}{frame-19.tex}
+% % % Frame 20 % % %
+%\import{../frame20/}{frame-20.tex}
+% % % Frame 21 % % %
+%\import{../frame21/}{frame-21.tex}
+% % % Frame 22 % % %
+%\import{../frame22/}{frame-22.tex}
+% % % Frame 23 % % %
+%\import{../frame23/}{frame-23.tex}
+% % % Frame 24 % % %
+%\import{../frame24/}{frame-24.tex}
+% % % Frame 25 % % %
+%\import{../frame25/}{frame-25.tex}
+% % % Frame 26 % % %
+%\import{../frame26/}{frame-26.tex}
+
+\end{document}

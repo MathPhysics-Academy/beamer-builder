@@ -1,0 +1,16 @@
+# Slides (PDF pages) per frame of the sample deck, in presentation order.
+# From \beamer@framepages in all.nav, compiled with pdfLaTeX, TeX Live 2025,
+# on 2026-11-19. The reader's own count is checked against these.
+1
+3
+5
+3
+4
+5
+5
+4
+5
+5
+5
+5
+1

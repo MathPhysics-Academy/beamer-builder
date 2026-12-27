@@ -1,0 +1,19 @@
+# Slides (PDF pages) per frame of overlay-cases.tex, in order.
+# From \beamer@framepages in the .nav, compiled with pdfLaTeX, TeX Live 2025,
+# Beamer 3.76, on 2026-11-19.
+4
+3
+4
+5
+3
+3
+2
+3
+3
+2
+2
+1
+2
+3
+3
+3

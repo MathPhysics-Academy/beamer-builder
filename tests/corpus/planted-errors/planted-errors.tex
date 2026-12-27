@@ -1,0 +1,46 @@
+% Each line holding a macro named \undefined… is an error TeX must report
+% there. Lines with \undefined in a comment are not errors.
+\documentclass{beamer}
+\undefinedInPreamble
+\begin{document}
+
+% A normal frame: TeX reports the \end{frame} line, once per slide.
+\input{frames/normal.tex}
+
+\begin{frame}[fragile]{Title and text} text
+  \undefinedA
+\end{frame}
+
+\begin{frame}[fragile]{Title}{Subtitle}
+  one
+  \undefinedB
+\end{frame}
+
+\begin{frame}[fragile] text
+  \undefinedC
+\end{frame}
+
+\begin{frame}[fragile]
+  \undefinedD
+\end{frame}
+
+\begin{frame}<1>[fragile]
+  {Title on the next line}
+
+  \undefinedE
+\end{frame}
+
+\begin{frame}[fragile]{Title}
+
+  \undefinedF
+\end{frame}
+
+\begin{frame}[fragile,label=list]
+  \frametitle{Title as a command}
+  \begin{itemize}
+  \item<1-> a
+  \item<2-> \undefinedG
+  \end{itemize}
+\end{frame}
+
+\end{document}

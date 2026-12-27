@@ -1,0 +1,222 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 4, "minor": 4, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "asan-mixin",
+      "hidden": true,
+      "cacheVariables": {
+        "DECK_SANITIZE": "address;undefined",
+        "DECK_HARDEN": "debug"
+      }
+    },
+    {
+      "name": "tsan-mixin",
+      "hidden": true,
+      "cacheVariables": { "DECK_SANITIZE": "thread" }
+    },
+    {
+      "name": "coverage-mixin",
+      "hidden": true,
+      "cacheVariables": { "DECK_COVERAGE": "ON" }
+    },
+    {
+      "name": "fuzz-mixin",
+      "hidden": true,
+      "inherits": "asan-mixin",
+      "cacheVariables": { "DECK_FUZZ": "ON" }
+    },
+    {
+      "name": "mac",
+      "hidden": true,
+      "inherits": "base",
+      "description": "macOS, Apple silicon or Intel, with Homebrew's LLVM Clang and libc++ (cmake/toolchains/homebrew-llvm.cmake). BEAMER_BUILDER_DEPS names the folder holding qt, pdfium and the prefixes of Capy, Corosio and Glaze (install, install-release, install-asan, install-tsan).",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "toolchainFile": "${sourceDir}/cmake/toolchains/homebrew-llvm.cmake",
+      "cacheVariables": { "PDFium_DIR": "$env{BEAMER_BUILDER_DEPS}/pdfium" }
+    },
+    {
+      "name": "mac-debug",
+      "displayName": "macOS, Debug",
+      "inherits": "mac",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "mac-release",
+      "displayName": "macOS, Release",
+      "inherits": "mac",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-release;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "mac-asan",
+      "displayName": "macOS, address and undefined-behavior sanitizers",
+      "inherits": ["mac", "asan-mixin"],
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-asan;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "mac-tsan",
+      "displayName": "macOS, thread sanitizer",
+      "inherits": ["mac", "tsan-mixin"],
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-tsan;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "mac-coverage",
+      "displayName": "macOS, coverage",
+      "inherits": ["mac", "coverage-mixin"],
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "mac-fuzz",
+      "displayName": "macOS, libFuzzer with the address and undefined-behavior sanitizers",
+      "inherits": ["mac", "fuzz-mixin"],
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-asan;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "hidden": true,
+      "inherits": "base",
+      "description": "Linux with GCC 16, with the window. BEAMER_BUILDER_DEPS names the folder holding qt, pdfium and the prefixes of Capy, Corosio and Glaze built with GCC (install, install-release).",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "PDFium_DIR": "$env{BEAMER_BUILDER_DEPS}/pdfium"
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "displayName": "Linux, GCC, Debug",
+      "inherits": "linux-gcc",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Linux, GCC, Release",
+      "inherits": "linux-gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-release;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "linux-clang",
+      "hidden": true,
+      "inherits": "base",
+      "description": "Linux with Clang 23 and libc++, without the window (CI's sanitizer builds). BEAMER_BUILDER_DEPS names the folder holding pdfium and the prefixes of Capy, Corosio and Glaze built with Clang and libc++ (install-clang, install-clang-asan, install-clang-tsan).",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++-23",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++",
+        "PDFium_DIR": "$env{BEAMER_BUILDER_DEPS}/pdfium"
+      }
+    },
+    {
+      "name": "linux-clang-debug",
+      "displayName": "Linux, Clang, Debug (no window)",
+      "inherits": "linux-clang",
+      "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-clang" }
+    },
+    {
+      "name": "linux-clang-asan",
+      "displayName": "Linux, Clang, address and undefined-behavior sanitizers (no window)",
+      "inherits": ["linux-clang", "asan-mixin"],
+      "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-clang-asan" }
+    },
+    {
+      "name": "linux-clang-tsan",
+      "displayName": "Linux, Clang, thread sanitizer (no window)",
+      "inherits": ["linux-clang", "tsan-mixin"],
+      "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-clang-tsan" }
+    },
+    {
+      "name": "msvc",
+      "hidden": true,
+      "inherits": "base",
+      "description": "Windows with Visual Studio's compiler, from an x64 MSVC shell. BEAMER_BUILDER_DEPS names the folder holding qt, pdfium and the prefixes of Capy, Corosio and Glaze (install, install-release, install-asan).",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "environment": { "PATH": "$env{BEAMER_BUILDER_DEPS}/qt/bin;$penv{PATH}" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "PDFium_DIR": "$env{BEAMER_BUILDER_DEPS}/pdfium"
+      }
+    },
+    {
+      "name": "msvc-debug",
+      "displayName": "MSVC, Debug",
+      "inherits": "msvc",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "msvc-release",
+      "displayName": "MSVC, Release",
+      "inherits": "msvc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-release;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    },
+    {
+      "name": "msvc-asan",
+      "displayName": "MSVC, AddressSanitizer",
+      "inherits": ["msvc", "asan-mixin"],
+      "cacheVariables": {
+        "DECK_SANITIZE": "address",
+        "CMAKE_PREFIX_PATH": "$env{BEAMER_BUILDER_DEPS}/install-asan;$env{BEAMER_BUILDER_DEPS}/qt"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "mac-debug", "configurePreset": "mac-debug" },
+    { "name": "mac-release", "configurePreset": "mac-release" },
+    { "name": "mac-asan", "configurePreset": "mac-asan" },
+    { "name": "mac-tsan", "configurePreset": "mac-tsan" },
+    { "name": "mac-coverage", "configurePreset": "mac-coverage" },
+    { "name": "mac-fuzz", "configurePreset": "mac-fuzz" },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug" },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc-release" },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
+    { "name": "linux-clang-asan", "configurePreset": "linux-clang-asan" },
+    { "name": "linux-clang-tsan", "configurePreset": "linux-clang-tsan" },
+    { "name": "msvc-debug", "configurePreset": "msvc-debug" },
+    { "name": "msvc-release", "configurePreset": "msvc-release" },
+    { "name": "msvc-asan", "configurePreset": "msvc-asan" }
+  ],
+  "testPresets": [
+    { "name": "mac-debug", "configurePreset": "mac-debug", "output": { "outputOnFailure": true } },
+    { "name": "mac-release", "configurePreset": "mac-release", "output": { "outputOnFailure": true } },
+    { "name": "mac-asan", "configurePreset": "mac-asan", "output": { "outputOnFailure": true } },
+    { "name": "mac-tsan", "configurePreset": "mac-tsan", "output": { "outputOnFailure": true } },
+    { "name": "mac-coverage", "configurePreset": "mac-coverage", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-asan", "configurePreset": "linux-clang-asan", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-tsan", "configurePreset": "linux-clang-tsan", "output": { "outputOnFailure": true } },
+    { "name": "msvc-debug", "configurePreset": "msvc-debug", "output": { "outputOnFailure": true } },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "output": { "outputOnFailure": true } },
+    { "name": "msvc-asan", "configurePreset": "msvc-asan", "output": { "outputOnFailure": true } }
+  ]
+}

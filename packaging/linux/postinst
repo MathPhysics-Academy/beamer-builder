@@ -1,0 +1,15 @@
+#!/bin/sh
+# Links the app, beambu, their man pages and the menu entry from
+# /opt/beamer-builder into the system's folders.
+set -e
+ln -sf /opt/beamer-builder/bin/beamer-builder /usr/bin/beamer-builder
+ln -sf /opt/beamer-builder/bin/beambu /usr/bin/beambu
+mkdir -p /usr/share/man/man1
+ln -sf /opt/beamer-builder/share/man/man1/beamer-builder.1 /usr/share/man/man1/beamer-builder.1
+ln -sf /opt/beamer-builder/share/man/man1/beambu.1 /usr/share/man/man1/beambu.1
+mkdir -p /usr/share/applications
+ln -sf /opt/beamer-builder/share/applications/beamer-builder.desktop /usr/share/applications/beamer-builder.desktop
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications || true
+fi
+exit 0

@@ -1,0 +1,54 @@
+% see
+% tex.stackexchange.com/questions/54993
+%                      /how-to-use-the-standalone-package-in-beamer
+\documentclass{standalone}
+\usepackage[subpreambles=false]{standalone}
+\usepackage{bm, listings}
+
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{rgb}{0.9,0.9,0.9}
+\definecolor{deepgold}{RGB}{255,198,0}
+\definecolor{csudarkgray}{rgb}{0.2,0.2,0.2}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{deepgold},
+	emphstyle=\ttfamily\color{deepgold},    % Custom highlighting style
+	stringstyle=\color{deepgold},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+\setbeamercolor{palette primary}{bg=deepgold,fg=white}
+\setbeamercolor{palette secondary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=deepgold,fg=csudarkgray}
+\setbeamercolor{structure}{fg=deepgold} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=deepgold} % TOC sections
+\setbeamercolor{block body example}{bg=deepgold!20!white}
+\setbeamercolor{block title example}{fg=deepgold, bg=deepgold!40!white}
+
+\begin{document}
+
+\subsection{Introduction to vector spaces via groups}
+	\begin{frame}
+		\frametitle{Definition of a group}
+		A \emph{group} $(G, \star)$ is a set $G$ with a binary operation $\star : G \times G \to G$ satisfying the following properties:
+		\begin{itemize}
+			\uncover<2->{\item the binary operation $\star$ is \emph{associative}: $a \star (b \star c) = (a \star b) \star c$ for all $a, b, c$ in $G$}
+			\uncover<3->{\item there is an \emph{identity} element $e$ in $G$: $g \star e = e \star g = g$ for all $g$ in $G$}
+			\uncover<4->{\item every element $g$ in $G$ has an \emph{inverse} $g^{-1}$ also in $G$: there exists $g^{-1}$ in $G$ such that $g \star g^{-1} = g^{-1} \star g = e$ for any $g$ in $G$}
+		\end{itemize}
+		\uncover<5>{and, if $\star$ is commutative, the group $(G, \star)$ is called \emph{abelian}.}
+	\end{frame}
+\end{document}

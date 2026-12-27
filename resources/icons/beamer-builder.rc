@@ -1,0 +1,4 @@
+// The program's icon on Windows, shown by Explorer, the taskbar and the
+// installer's shortcuts. Made by
+// cmake/make-icons.cmake.
+IDI_ICON1 ICON "beamer-builder.ico"

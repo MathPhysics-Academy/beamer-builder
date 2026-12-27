@@ -1,0 +1,3 @@
+[12] Utils.pm:1> ERROR - BibTeX subsystem: refs.bib, line 3, syntax error
+Warning--I didn't find a database entry for "zz"
+I was expecting a `,' or a `}'---line 5 of file refs.bib

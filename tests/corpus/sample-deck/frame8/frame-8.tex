@@ -1,0 +1,52 @@
+% see
+% tex.stackexchange.com/questions/54993
+%                      /how-to-use-the-standalone-package-in-beamer
+\documentclass{standalone}
+\usepackage[subpreambles=false]{standalone}
+\usepackage{bm, listings}
+
+\author{Colin Ford}
+\title{Introduction to Math/Physics Academy}
+\subtitle{}
+\institute{Math/Physics Academy}
+\date{}
+
+% defs
+\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+\definecolor{csugray}{rgb}{0.9,0.9,0.9}
+\definecolor{deepgold}{RGB}{255,198,0}
+\definecolor{csudarkgray}{rgb}{0.2,0.2,0.2}
+\definecolor{halfgray}{gray}{0.55}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\bfseries\color{deepgold},
+	emphstyle=\ttfamily\color{deepgold},    % Custom highlighting style
+	stringstyle=\color{deepgold},
+	numbers=left,
+	numberstyle=\small\color{halfgray},
+	rulesepcolor=\color{red!20!green!20!blue!20},
+	frame=shadowbox,
+}
+\setbeamercolor{palette primary}{bg=deepgold,fg=white}
+\setbeamercolor{palette secondary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette tertiary}{bg=deepgold,fg=csugray}
+\setbeamercolor{palette quaternary}{bg=deepgold,fg=csudarkgray}
+\setbeamercolor{structure}{fg=deepgold} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=deepgold} % TOC sections
+\setbeamercolor{block body example}{bg=deepgold!20!white}
+\setbeamercolor{block title example}{fg=deepgold, bg=deepgold!40!white}
+
+\begin{document}
+
+	\begin{frame}
+		\frametitle{Vector spaces via groups and group actions}
+		A \emph{vector space} is an abelian group $(V, +)$ under \emph{vector addition} $+$
+		\begin{itemize}
+			\uncover<2->{\item elements called \emph{vectors} and denoted in boldface $\mathbf{v} \in V$ or with an arrow $\vec{v} \in V$}
+			\uncover<3->{\item comes with a \emph{group action} $\cdot: K \times V \to V$ by either the real $K = \mathbb{R}$ or complex $K = \mathbb{C}$ numbers (the fact that these are groups themselves is emphasized to the students)}
+			\uncover<4>{\item the elements of the group $K$ are called \emph{scalars}, and the group action $\cdot$ is called \emph{scalar multiplication}}
+		\end{itemize}
+	\end{frame}
+\end{document}

@@ -1,0 +1,11 @@
+# Leak suppressions for the window test (`app`) under the asan preset on
+# macOS. Its leak reports are memory macOS's own frameworks keep for the life
+# of the process, such as CoreText's font caches and ColorSync's converters.
+# Our code and Qt allocate with plain `new`, so a leak of ours does not pass
+# through these frameworks.
+leak:CoreText
+leak:CoreGraphics
+leak:ColorSync
+leak:libFontRegistry
+leak:CoreFoundation
+leak:libobjc.A.dylib

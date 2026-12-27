@@ -1,0 +1,8 @@
+% A theme's own frames, out of the reader's sight: a section page before
+% each section, as Metropolis makes them.
+\ProvidesPackage{themeframes}
+\AtBeginSection[]{%
+  \begin{frame}[plain]
+    \centering\Large\insertsectionhead
+  \end{frame}
+}

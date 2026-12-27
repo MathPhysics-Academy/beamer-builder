@@ -1,0 +1,12 @@
+\documentclass{beamer}
+
+\begin{document}
+
+% A frame TeX takes minutes over: for stopping a build part way.
+\begin{frame}{Long}
+  \count255=0
+  \loop\advance\count255 by 1 \ifnum\count255<2000000000 \repeat
+  Done.
+\end{frame}
+
+\end{document}

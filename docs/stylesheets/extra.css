@@ -1,0 +1,32 @@
+/* The man pages' pages (cmake/docs-man.cmake): mandoc makes each section
+   name a link to itself; shown as a heading, not as a link. */
+.man-page a.permalink {
+  color: inherit;
+  text-decoration: none;
+}
+.man-page h2.Sh {
+  letter-spacing: 0.02em;
+}
+.man-page dd {
+  margin-left: 2em;
+}
+
+/* Pictures open at full size when clicked (javascripts/zoom.js). */
+.md-content img {
+  cursor: zoom-in;
+}
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+.zoom-overlay img {
+  max-width: 95vw;
+  max-height: 95vh;
+  box-shadow: 0 0 2rem rgba(0, 0, 0, 0.6);
+}

@@ -1,0 +1,28 @@
+// Copyright 2026 Math/Physics Academy
+// SPDX-License-Identifier: Apache-2.0
+
+// deck.core:config — generated at build time from deck.core-config.cppm.in.
+// Do not edit the generated file. clang-format would break the @NAME@
+// placeholders, so it is kept away from them.
+// clang-format off
+export module deck.core:config;
+
+import std;
+
+export namespace deck::config {
+
+// Version
+inline constexpr std::string_view version_string = "@PROJECT_VERSION@";
+
+// Build
+inline constexpr std::string_view build_type = "@CMAKE_BUILD_TYPE@";
+inline constexpr bool is_debug = @IS_DEBUG@;
+inline constexpr std::string_view git_hash = "@GIT_HASH@";
+
+// Toolchain (captured at configure time). Paths are deliberately left out:
+// this ends up inside a shipped program.
+inline constexpr std::string_view compiler_id = "@CMAKE_CXX_COMPILER_ID@";
+inline constexpr std::string_view compiler_version = "@CMAKE_CXX_COMPILER_VERSION@";
+
+}  // namespace deck::config
+// clang-format on

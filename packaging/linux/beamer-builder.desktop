@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Beamer Builder
+Comment=Edit LaTeX Beamer decks
+Exec=/opt/beamer-builder/bin/beamer-builder %f
+Icon=/opt/beamer-builder/share/icons/hicolor/512x512/apps/beamer-builder.png
+Terminal=false
+Categories=Office;Presentation;
+MimeType=text/x-tex;

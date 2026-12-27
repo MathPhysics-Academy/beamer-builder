@@ -1,0 +1,4 @@
+TinyTeX/
+TinyTeX/bin/pdflatex
+TinyTeX/l -> bin
+TinyTeX/h => TinyTeX/bin/pdflatex

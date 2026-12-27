@@ -1,0 +1,52 @@
+\documentclass{beamer}
+\usepackage{themeframes}
+\title{Theme frames}
+\author{A. Tester}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{First}
+  Before any section.
+\end{frame}
+
+\section{Middle}
+
+{
+  \setbeamercolor{frametitle}{fg=red}
+\begin{frame}{Grouped}
+  A frame in a group of its own, to keep a colour to it.
+\end{frame}
+}
+
+\begin{frame}[allowframebreaks]{Long}
+  \begin{itemize}
+    \item One
+    \item Two
+    \item Three
+    \item Four
+    \item Five
+    \item Six
+    \item Seven
+    \item Eight
+    \item Nine
+    \item Ten
+    \item Eleven
+    \item Twelve
+    \item Thirteen
+    \item Fourteen
+    \item Fifteen
+    \item Sixteen
+    \item Seventeen
+    \item Eighteen
+  \end{itemize}
+\end{frame}
+
+\section{End}
+
+\begin{frame}{Last}
+  After the second section page.
+\end{frame}
+
+\end{document}

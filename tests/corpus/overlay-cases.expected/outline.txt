@@ -1,0 +1,77 @@
+Class:     beamer
+Frames:    16, slides: 46
+
+Frame 1  (4 slides)  overlay-cases.tex:4
+    itemize [<+->]
+      item     a  [slides 1-, list default]
+      item     b  [slides 2-, list default]
+    pause  [slides 4-]
+    text     c
+
+Frame 2  (3 slides)  overlay-cases.tex:5
+    itemize [<+->]
+      item     a  [slides 1-, list default]
+        itemize
+          item     b  [slides 2-, list default]
+          item     c  [slides 3-, list default]
+
+Frame 3  (4 slides)  overlay-cases.tex:7
+    pause  [slides 4-]
+    text     x
+
+Frame 4  (5 slides)  overlay-cases.tex:8
+    enumerate [<+->]
+      item     a  [slides 1-, list default]
+      item     b  [slides 2-, list default]
+      item     c  [slides 5]
+      item     d  [slides 3-, list default]
+
+Frame 5  (3 slides)  overlay-cases.tex:14
+    text     \alt<2>{a}{b}\temporal<3>{a}{b}{c}
+
+Frame 6  (3 slides)  overlay-cases.tex:15
+    text     \textbf<3>{x}
+
+Frame 7 "Long title"  (2 slides)  overlay-cases.tex:16
+
+Frame 8  (3 slides)  overlay-cases.tex:17
+    block "A title"  [slides 2-]
+      text     inside
+    alertblock "Careful"  [slides 3]
+      text     x
+
+Frame 9  (3 slides)  overlay-cases.tex:23
+    text     a
+    onslide  [slides 2-]
+    text     b \onslide<3->{c}
+
+Frame 10  (2 slides)  overlay-cases.tex:27
+    raw      tikzpicture
+
+Frame 11  (2 slides)  overlay-cases.tex:28
+    group  [slides 2, \only]
+      text     intro
+      itemize
+        item     x
+
+Frame 12  (1 slide)  overlay-cases.tex:30
+    text     $\alpha<3>2$
+
+Frame 13  (2 slides)  overlay-cases.tex:31
+    image    example-image [width=1cm]  [slides 2]
+
+Frame 14  (3 slides)  overlay-cases.tex:32
+    text     a
+    pause  [slides 2-]
+    text     b
+    pause  [slides 3-]
+    text     c
+
+Frame 15  (3 slides)  overlay-cases.tex:38
+    text     see \only<2>{this} and \alert<3>{that}
+
+Frame 16  (3 slides)  overlay-cases.tex:39
+    itemize
+      item     one
+      item     two  [slides 2-]
+      item     [lab] three  [slides 3]

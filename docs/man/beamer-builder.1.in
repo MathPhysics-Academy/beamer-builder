@@ -1,0 +1,136 @@
+.TH BEAMER\-BUILDER 1 2026-12-17 "Beamer Builder @PROJECT_VERSION@" "User Commands"
+.SH NAME
+beamer\-builder \- edit a Beamer deck beside its slides
+.SH SYNOPSIS
+.B beamer\-builder
+.RI [ deck.tex ]
+.br
+.B beamer\-builder \-\-version
+.br
+.B beamer\-builder \-\-check
+.SH DESCRIPTION
+.B beamer\-builder
+opens a window on a LaTeX Beamer deck: its frames in a list, the source
+of the frame being worked on, and the slide TeX makes of it.
+Titles, lists, blocks and theme choices can be changed on the slide or
+in panels, and each change is written into the deck's own
+.I .tex
+files, which stay ordinary LaTeX that any TeX builds.
+.PP
+With
+.IR deck.tex ,
+the window opens on that deck.
+It is the file TeX is run on; the files it brings in are opened with it.
+Without it, the window opens with no deck.
+.PP
+The app needs a TeX with Beamer to build slides.
+It looks for one on the computer; when there is none it offers to
+download one for its own use, and nothing of another TeX is changed
+without being asked.
+.SH OPTIONS
+.TP
+.B \-\-version
+Print the app's version, the version of Qt it runs on and the display
+platform, and exit.
+.TP
+.B \-\-check
+Check this installed copy and exit without opening a window.
+One line is printed for each check, starting
+.B ok
+or
+.BR FAILED :
+that the templates and license texts are where the install puts them,
+that the icon and the languages load, that a PDF page can be drawn, that
+a deck of one frame builds with the TeX found (skipped when there is no
+TeX), and that every library loaded comes from the app or the system and
+not from another program's install.
+This is what a package is tested with before it is released.
+.PP
+An option must be the first argument.
+Anything else is taken as the deck to open.
+.SH EXIT STATUS
+.TP
+.B 0
+The window was closed;
+or
+.B \-\-version
+printed;
+or every check of
+.B \-\-check
+passed.
+.TP
+.B 1
+A check of
+.B \-\-check
+failed.
+.SH ENVIRONMENT
+.TP
+.B BEAMER_BUILDER_HOME
+A folder to keep the settings, the data and the cache under, in place of
+the usual ones below.
+.TP
+.B PATH
+One of the places TeX's programs are looked for.
+A program opened from a desktop's menu often has a shorter
+.B PATH
+than a terminal, so the usual places TeX is installed are tried as well,
+and Settings can name a folder outright.
+.SH FILES
+Three folders: one for the settings
+.RI ( settings.toml ),
+one for data, and one for a cache of things that can be made again.
+.TP
+Linux
+.I $XDG_CONFIG_HOME/beamer\-builder
+(default
+.IR ~/.config/beamer\-builder ),
+.I $XDG_DATA_HOME/beamer\-builder
+(default
+.IR ~/.local/share/beamer\-builder ),
+.I $XDG_CACHE_HOME/beamer\-builder
+(default
+.IR ~/.cache/beamer\-builder ).
+.TP
+macOS
+.I "~/Library/Application Support/beamer\-builder"
+for settings and data,
+.I ~/Library/Caches/beamer\-builder
+for the cache.
+.TP
+Windows
+.I %APPDATA%\ebeamer\-builder
+for settings and data,
+.I %LOCALAPPDATA%\ebeamer\-builder\ecache
+for the cache.
+.PP
+Settings can move the data to another folder; the app then remembers
+where.
+.SH NOTES
+On Windows the app is a window program with no console, so
+.B \-\-version
+and
+.B \-\-check
+print nothing in a terminal unless their output is sent to a file or a
+pipe.
+The exit status is set either way.
+.SH EXAMPLES
+Open a deck:
+.PP
+.RS
+.EX
+$ beamer\-builder talk/main.tex
+.EE
+.RE
+.PP
+Check an installed copy, in a script:
+.PP
+.RS
+.EX
+$ beamer\-builder \-\-check || echo "the install is broken"
+.EE
+.RE
+.SH SEE ALSO
+.BR beambu (1),
+.BR pdflatex (1),
+.BR xelatex (1),
+.BR lualatex (1)

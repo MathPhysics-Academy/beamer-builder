@@ -1,0 +1,123 @@
+Title:     Introduction to Math/Physics Academy
+Author:    Colin Ford
+Institute: Math/Physics Academy
+Class:     beamer
+Theme:     Copenhagen (usetheme)
+Frames:    13, slides: 51
+
+Frame 1  (1 slide)  ../frame1/frame-1.tex:42
+    titlepage
+
+section: A new math and physics curriculum
+
+Frame 2 "Call for a new curriculum"  (3 slides)  ../frame2/frame-2.tex:43
+    text     Math/Physics Academy is founded with the mission of developing a new und...
+    itemize
+      item     This is a monumental task which will require significant time and effort...  [slides 2-, \uncover]
+      item     Layout a foundation of learning materials (literature), educational reso...  [slides 3, \uncover]
+
+section: A personal anecdote
+
+Frame 3 "Personal anecdote from the author"  (5 slides)  ../frame3/frame-3.tex:43
+    itemize
+      item     My first exposure to ``programming'' happened in my freshman physics cou...  [slides 2-, \uncover]
+      item     Some years and degrees later I find myself on the teaching end of the st...  [slides 3-, \uncover]
+      item     I want to expose students to things seemingly outside their imaginations...  [slides 4-, \uncover]
+      item     How can I better engage students unfamiliar with vectors or programming?  [slides 5, \uncover]
+
+  subsection: The dreaded 8 axioms
+
+Frame 4 "Common textbook definition of a vector space"  (3 slides)  ../frame4/frame-4.tex:44
+    text     A \emph{vector space} is a nonempty set $V$ of \emph{vectors} along with...
+    group  [slides 2-, \uncover]
+      text     \emph{vector addition} $+$ satisfying
+      itemize
+        item     [VS1] for any two elements $\bm{u}, \bm{v}$ in $V$, $\bm{u} + \bm{v} = \bm{v} ...
+        item     [VS2] for any three elements $\bm{u}, \bm{v}, \bm{w}$ in $V$, $\bm{u} + (\bm{v...
+        item     [VS3] there is a \emph{zero} vector $\bm{0}$ in $V$ such that $\bm{0} + \bm{v}...
+        item     [VS4] every element $\bm{v}$ in $V$ has an \emph{inverse} $-\bm{v}$ such that ...
+    group  [slides 3-, \uncover]
+      text     and \emph{scalar multiplication} $\cdot$ (by real or complex numbers) sa...
+      itemize
+        item     [VS5] for $\bm{u}, \bm{v}$ in $V$ and a real number $a$: $a (\bm{u} + \bm{v}) ...
+        item     [VS6] for $\bm{v}$ in $V$ and two real numbers $a, b$: $(a + b) \bm{v} = a \bm...
+        item     [VS7] for $\bm{v}$ in $V$ and two real numbers $a, b$: $a (b \bm{v}) = (a b) \...
+        item     [VS8] the real number $1$ acts on $\bm{v}$ in $V$ as $1 \cdot \bm{v} = \bm{v}\...
+
+Frame 5 "The 8 axioms appear haphazard"  (4 slides)  ../frame5/frame-5.tex:43
+    text     I strongly believe this is the wrong approach for teaching vectors and v...
+    itemize
+      item     Scattered, lengthy, tedious  [slides 2-, \uncover]
+      item     Early career students might struggle with this presentation of the abstr...  [slides 3-, \uncover]
+      item     They already know things like $1 + 2 = 2 + 1$, $0$ and $1$ are special, ...  [slides 4-, \uncover]
+
+  subsection: Introduction to vector spaces via groups
+
+Frame 6 "Definition of a group"  (5 slides)  ../frame6/frame-6.tex:44
+    text     A \emph{group} $(G, \star)$ is a set $G$ with a binary operation $\star ...
+    itemize
+      item     the binary operation $\star$ is \emph{associative}: $a \star (b \star c)...  [slides 2-, \uncover]
+      item     there is an \emph{identity} element $e$ in $G$: $g \star e = e \star g =...  [slides 3-, \uncover]
+      item     every element $g$ in $G$ has an \emph{inverse} $g^{-1}$ also in $G$: the...  [slides 4-, \uncover]
+    text     and, if $\star$ is commutative, the group $(G, \star)$ is called \emph{a...  [slides 5, \uncover]
+
+Frame 7 "Belabor the familiarity of groups"  (5 slides)  ../frame7/frame-7.tex:43
+    itemize
+      item     Symbolic manipulation, symbol pushing group algebra is just like integer...  [slides 2-, \uncover]
+      item     Simultaneously new and stimulating, yet familiar and boring?  [slides 3-, \uncover]
+      item     Can we do better? We may as well try!  [slides 4-, \uncover]
+      item     Illustrate with examples like integers under addition $(\mathbb{Z}, +)$,...  [slides 5, \uncover]
+
+Frame 8 "Vector spaces via groups and group actions"  (4 slides)  ../frame8/frame-8.tex:43
+    text     A \emph{vector space} is an abelian group $(V, +)$ under \emph{vector ad...
+    itemize
+      item     elements called \emph{vectors} and denoted in boldface $\mathbf{v} \in V...  [slides 2-, \uncover]
+      item     comes with a \emph{group action} $\cdot: K \times V \to V$ by either the...  [slides 3-, \uncover]
+      item     the elements of the group $K$ are called \emph{scalars}, and the group a...  [slides 4, \uncover]
+
+  subsection: Examples of vector spaces
+
+Frame 9 "Examples of vector spaces"  (5 slides)  ../frame9/frame-9.tex:44
+    itemize
+      item     the real numbers $\mathbb{R}$ form a one-dimensional vector space under ...  [slides 2-, \uncover]
+      item     3-dimensional Euclidean space $\mathbb{R}^3$ that we're all intuitively ...  [slides 3-, \uncover]
+        itemize
+          item     for $a$ in $\mathbb{R}$, and $\bm{u}, \bm{v}$ in $\mathbb{R}^3$, vector ...  [slides 4-, \uncover]
+            math     a \bm{u} + \bm{v} = a (u_1, u_2, u_3) + (v_1, v_2, v_3) = (a u_1 + v_1, ...
+      item     colors form a 3-dimensional vector space, one dimension for each primary...  [slides 5, \uncover]
+
+  subsection: Vector multiplication?
+
+Frame 10 "What does it mean to multiply two vectors?"  (5 slides)  ../frame10/frame-10.tex:44
+    itemize
+      item     A vector has a magnitude and a direction  [slides 2-, \uncover]
+        text     ; how should we ``multiply'' two directions? North times southwest?  [slides 3-, \uncover]
+      item     There seem to be multiple ways forward  [slides 4-, \uncover]
+      item     Helpful for the unfamiliar student  [slides 5, \uncover]
+
+  subsection: VPython step
+
+Frame 11 "Introduce students to VPython"  (5 slides)  ../frame11/frame-11.tex:44
+    itemize
+      item     In my experience, students are content with their running understanding ...  [slides 2-, \uncover]
+      item     We spent all that time talking about operations, this is a great opportu...  [slides 3-, \uncover]
+      item     Use this to confirm the expected behavior that VPython \texttt{vector}s ...  [slides 4-, \uncover]
+      item     Ideally the programming is next to the definitions, such as a projector ...  [slides 5, \uncover]
+
+section: That's all for now
+
+Frame 12 "Until next time"  (5 slides)  ../frame12/frame-12.tex:44
+    itemize
+      item     Everything I have shared here comes from my own lived experience both as...  [slides 2-, \uncover]
+      item     I have not conducted any careful experiments to confirm or support any c...  [slides 3-, \uncover]
+      item     Many others out there also desire to build a new curriculum, and I hope ...  [slides 4-, \uncover]
+      item     I welcome any and all feedback to my proposals and opinions  [slides 5, \uncover]
+
+Frame 13 "Thank you"  (1 slide)  ../frame13/frame-13.tex:43
+    text     Please consider subscribing or following Math/Physics Academy on
+    itemize
+      item     YouTube @MathPhysics.Academy
+      item     Instagram @mathphysics.academy
+      item     TikTok @mathphysics.academy
+      item     General email contact@mathphysics.academy
+      item     For tutoring, email tutoring@mathphysics.academy, or visit us on Faceboo...

@@ -1,0 +1,2 @@
+# corpus files are data: no line-ending or whitespace conversion
+tests/corpus/** -text
