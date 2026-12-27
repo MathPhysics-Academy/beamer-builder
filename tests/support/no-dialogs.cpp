@@ -18,7 +18,8 @@ const int quiet = [] {
   ::SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
   _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
   const int kinds[] = {_CRT_WARN, _CRT_ERROR, _CRT_ASSERT};
-  for (const int kind : kinds)
+  // Unused in a release build, where the two calls are empty macros.
+  for ([[maybe_unused]] const int kind : kinds)
   {
     _CrtSetReportMode(kind, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
     _CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
