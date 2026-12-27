@@ -43,7 +43,9 @@ function(deck_warnings)
         target_compile_options(${target} PRIVATE -Werror)
       endif()
     elseif(MSVC)
-      target_compile_options(${target} PRIVATE /W4)
+      # C4324 (a structure padded for its alignment) is reported on Capy's
+      # awaiters wherever our code awaits one.
+      target_compile_options(${target} PRIVATE /W4 /wd4324)
       if(DECK_WERROR)
         target_compile_options(${target} PRIVATE /WX)
       endif()
