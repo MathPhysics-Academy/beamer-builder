@@ -1152,8 +1152,13 @@ void run_other_preambles()
   const fs::path one = s.dir / "deck" / "frames" / "one.tex";
   check(wait_for([&] { return deck::test::read_file(one).contains("\\setbeamercolor{structure}{fg=ruby}"); }, 30),
         std::format("a frame file has the root's color, and what it names: {}", deck::test::read_file(one)));
-  check(deck::test::read_file(one).contains("\\definecolor{ruby}{RGB}{125,25,34}") &&
-          deck::test::read_file(s.dir / "deck" / "frames" / "two.tex").contains("fg=ruby"),
+  // Waited for: the save writes the files one after another.
+  check(wait_for(
+          [&] {
+            return deck::test::read_file(one).contains("\\definecolor{ruby}{RGB}{125,25,34}") &&
+                   deck::test::read_file(s.dir / "deck" / "frames" / "two.tex").contains("fg=ruby");
+          },
+          30),
         "both, with the definition the color names");
   check(wait_for(
           [&] {
