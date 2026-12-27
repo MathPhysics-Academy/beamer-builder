@@ -360,7 +360,7 @@ std::function<void()> serve(const std::string& openssl, const fs::path& in, std:
   check(std::system(cmd.c_str()) == 0, "a server started");
   return [pid] {
     const std::string stop = std::format("kill $(cat '{}') 2>/dev/null", pid.string());
-    (void)std::system(stop.c_str());
+    [[maybe_unused]] const int stopped = std::system(stop.c_str());
   };
 #endif
 }
@@ -499,7 +499,9 @@ private:
       const std::scoped_lock lock{mutex_};
       request_ = line;
     }
-    auto say = [](int fd, std::string_view s) { (void)::write(fd, s.data(), s.size()); };
+    auto say = [](int fd, std::string_view s) {
+      [[maybe_unused]] const auto written = ::write(fd, s.data(), s.size());
+    };
     // "CONNECT localhost:<port> HTTP/1.1": the server's port.
     int to = 0;
     if (const std::size_t colon = line.rfind(':'); colon != std::string::npos)
