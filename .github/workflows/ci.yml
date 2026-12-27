@@ -357,6 +357,8 @@ jobs:
           # repository's, and its self-update is not run here.
           & C:\TinyTeX\bin\windows\tlmgr.bat install --force import
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & C:\TinyTeX\bin\windows\kpsewhich.exe import.sty
+          if ($LASTEXITCODE) { throw "import.sty is not installed" }
 
       - name: Configure, build and test
         shell: pwsh
@@ -494,6 +496,7 @@ jobs:
           tlmgr=$(dirname "$pdflatex")/tlmgr
           "$tlmgr" update --self
           "$tlmgr" install import
+          "$(dirname "$pdflatex")/kpsewhich" import.sty
 
       - name: Install Qt
         run: cmake -DPREFIX=deps/qt -DPLATFORM=mac -P cmake/install-qt.cmake
