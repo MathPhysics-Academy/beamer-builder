@@ -321,7 +321,8 @@ jobs:
           }
           Expand-Archive $archive -DestinationPath C:\
           "C:\cmake-$env:CMAKE_VERSION-windows-x86_64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-          choco install ninja -y --no-progress
+          # NSIS makes the installer (cpack); the runner image does not have it.
+          choco install ninja nsis -y --no-progress
 
       - name: Install PDFium
         shell: pwsh
@@ -526,6 +527,7 @@ jobs:
             "-DCMAKE_PREFIX_PATH=$PWD/deps/install;$PWD/deps/qt" \
             "-DOPENSSL_ROOT_DIR=$OPENSSL" \
             "-DPDFium_DIR=$PWD/deps/pdfium" \
+            "-DCMAKE_TEST_LAUNCHER=$PWD/tests/support/stall-report.sh" \
             -DDECK_WERROR=ON
           # This job exists for the window, so fail if it would be left out,
           # and show the check's compile and link from the configure log.
@@ -542,7 +544,12 @@ jobs:
 
       # The window's tests run in parallel, the rest one at a time. Each set
       # runs whatever the other's result.
+      # A window test now and then stalls here until its time limit. The
+      # trace and stall-report.sh (the test launcher, above) show where.
       - name: Test
+        env:
+          DECK_TRACE: window,session
+          STALL_REPORT_AFTER: 45
         run: |
           if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
             echo "the window's tests are not registered"; exit 1
