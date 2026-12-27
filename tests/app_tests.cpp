@@ -930,9 +930,9 @@ void run(const fs::path& corpus)
               formats, [](const QTextLayout::FormatRange& r) { return r.format.foreground().style() != Qt::NoBrush; }),
           std::format("the source is highlighted: {}", first.text().toStdString()));
     // \begin and \end, with the environment's name, in bold; plain words not.
-    auto bold_at = [](const QTextBlock& b, qsizetype at) {
+    auto bold_at = [](const QTextBlock& b, qsizetype column) {
       return std::ranges::any_of(b.layout()->formats(), [&](const QTextLayout::FormatRange& r) {
-        return r.start <= at && at < r.start + r.length && r.format.fontWeight() == QFont::Bold;
+        return r.start <= column && column < r.start + r.length && r.format.fontWeight() == QFont::Bold;
       });
     };
     bool begin_bold = false;
@@ -3447,9 +3447,9 @@ void run_theme_group()
   // out: the accent went back to the theme's (whale keeps Beamer's blue).
   check(wait_for(
           [&] {
-            auto* accent = w.findChild<QPushButton*>("colour:structure:fg");
-            return accent != nullptr && accent->property("shown").toString() == "#3333b2" &&
-                   accent->property("fromTheme").toBool();
+            auto* again = w.findChild<QPushButton*>("colour:structure:fg");
+            return again != nullptr && again->property("shown").toString() == "#3333b2" &&
+                   again->property("fromTheme").toBool();
           },
           60),
         std::format("the colors worked out again after quick edits: accent {}",
@@ -3992,9 +3992,9 @@ void run_new_deck()
         const QStringList parts = word.split(' ');
         if (parts.size() == 3 && parts[0] == wanted)
         {
-          const double s = slide->property("pageScale").toDouble();
-          return QPoint{static_cast<int>(slide->property("pageOriginX").toDouble() + parts[1].toDouble() * s),
-                        static_cast<int>(slide->property("pageOriginY").toDouble() + parts[2].toDouble() * s)};
+          const double scale = slide->property("pageScale").toDouble();
+          return QPoint{static_cast<int>(slide->property("pageOriginX").toDouble() + parts[1].toDouble() * scale),
+                        static_cast<int>(slide->property("pageOriginY").toDouble() + parts[2].toDouble() * scale)};
         }
       }
       return QPoint{};
@@ -4835,8 +4835,8 @@ void run_moves()
         "Move Up: Opening above Closing");
   check(ready(), "built");
   // The slide's menu: a paragraph between others moves either way.
-  auto slide_menu = [&](QPoint at) -> QMenu* {
-    QContextMenuEvent e{QContextMenuEvent::Mouse, at, slide->mapToGlobal(at)};
+  auto slide_menu = [&](QPoint where) -> QMenu* {
+    QContextMenuEvent e{QContextMenuEvent::Mouse, where, slide->mapToGlobal(where)};
     QApplication::sendEvent(slide, &e);
     QMenu* menu = nullptr;
     wait_for(
@@ -6471,7 +6471,9 @@ void run_menus_by_kind()
     QMenu* menu = open_menu(slide, selection_middle(), "slideMenu");
     check(choose(menu, "slideMenuReplaceImage") && saved("other.png}", true) &&
             deck::test::read_file(root).contains("\\includegraphics[width=3cm,height=2cm]{"),
-          std::format("Replace Image… writes the new picture, the size kept: {}", deck::test::read_file(root)));
+          std::format("Replace Image… writes the new picture, the size kept (the window says '{}'; selection {}): {}",
+                      w.statusBar()->currentMessage().toStdString(),
+                      slide->property("selection").toString().toStdString(), deck::test::read_file(root)));
     undo();
     check(saved("{pic}\n", true), std::format("undone: {}", deck::test::read_file(root)));
   }
