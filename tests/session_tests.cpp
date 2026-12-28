@@ -126,6 +126,10 @@ printf '%%PDF-fake %s\n' "$(grep -o 'REV[0-9]*' "$last")" > "$out/$name.pdf"
 printf '%s\n' "[1] Output written on $name.pdf (1 page)" > "$out/$name.log"
 )sh";
 
+/// Shell that holds for a run on a deck, which names a REV, and not for the
+/// run that works out a theme's colors, made whenever the session is idle.
+constexpr std::string_view counts_decks = R"sh(for a in "$@"; do f=$a; done; grep -q REV "$f")sh";
+
 void test_fake_tex()
 {
   const Scratch s;
@@ -290,7 +294,7 @@ void test_fonts_held()
   const Scratch s;
   const fs::path counted = s.dir / "runs";
   std::string script{fake_tex};
-  script.insert(script.find('\n') + 1, std::format("echo run >> '{}'\n", counted.string()));
+  script.insert(script.find('\n') + 1, std::format("{} && echo run >> '{}'\n", counts_decks, counted.string()));
   const fs::path bin = deck::test::fake_tex(s.dir / "bin", script, s.dir / "builds", counted);
   const fs::path deck_dir = s.dir / "deck";
   fs::create_directories(deck_dir);
@@ -373,7 +377,7 @@ void test_reopen()
   const Scratch s;
   const fs::path counted = s.dir / "runs";
   std::string script{fake_tex};
-  script.insert(script.find('\n') + 1, std::format("echo run >> '{}'\n", counted.string()));
+  script.insert(script.find('\n') + 1, std::format("{} && echo run >> '{}'\n", counts_decks, counted.string()));
   const fs::path bin = deck::test::fake_tex(s.dir / "bin", script, s.dir / "builds", counted);
   const fs::path deck_dir = s.dir / "deck";
   fs::create_directories(deck_dir);
