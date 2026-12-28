@@ -165,9 +165,25 @@ struct Settings
 [[nodiscard]] bool known_engine(std::string_view e)
 { return e == "pdflatex" || e == "xelatex" || e == "lualatex" || e == "uplatex"; }
 
+/// Control characters taken out of the settings' free text. A TOML escape
+/// such as `\e` reads as one, and a file written with it does not read back.
+void drop_control_characters(Settings& s)
+{
+  auto plain = [](std::string& text) {
+    std::erase_if(text, [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == 0x7F; });
+  };
+  for (std::vector<std::string>* list :
+       {&s.tools.tex_folders, &s.window.recent_decks, &s.programs.safe_list, &s.programs.any})
+    for (std::string& text : *list)
+      plain(text);
+  for (std::string* text : {&s.present.screen, &s.appearance.theme, &s.appearance.syntax})
+    plain(*text);
+}
+
 /// `s` with every value brought into range.
 [[nodiscard]] Settings checked(Settings s)
 {
+  drop_control_characters(s);
   if (!known_engine(s.compile.engine))
     s.compile.engine = "pdflatex";
   s.compile.timeout_seconds = std::max(s.compile.timeout_seconds, 10);
