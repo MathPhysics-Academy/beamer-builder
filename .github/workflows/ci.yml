@@ -200,6 +200,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Fonts the window's tests draw with: Noto CJK for the Chinese, Japanese
+      # and Korean words, and Latin Modern for text edited on a slide.
       - name: Install Ninja, OpenSSL, TeX and what Qt loads
         timeout-minutes: 20
         run: |
@@ -209,6 +211,7 @@ jobs:
             ninja-build libssl-dev ca-certificates curl xz-utils dpkg-dev file rpm \
             libgl1 libegl1 libopengl0 libxkbcommon0 libfontconfig1 \
             libfreetype6 libdbus-1-3 libglib2.0-0t64 fonts-dejavu-core \
+            fonts-noto-cjk lmodern fonts-lmodern \
             libgl-dev libglx-dev libopengl-dev libegl-dev \
             texlive-latex-recommended \
             texlive-pictures texlive-xetex texlive-luatex \
