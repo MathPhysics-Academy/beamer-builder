@@ -6126,14 +6126,20 @@ void run_align()
   });
   auto ready_at = [&](const QString& name) {
     std::optional<QPoint> at;
-    wait_for(
-      [&] {
-        at = word(name);
-        return !w.isWindowModified() && built(w, 1) && slide->property("locatable").toBool() && at.has_value();
-      },
-      120);
-    QTest::qWait(500);
-    at = word(name);
+    auto ready = [&] {
+      at = word(name);
+      return !w.isWindowModified() && state(w).startsWith("Ready") && slide->property("locatable").toBool() &&
+             at.has_value();
+    };
+    // Ready twice, half a second apart: the first may be the reading from
+    // before an undo just asked for, which the window has yet to hear of.
+    for (int tries = 0; tries < 20; ++tries)
+    {
+      wait_for(ready, 120);
+      QTest::qWait(500);
+      if (ready())
+        break;
+    }
     return at;
   };
   auto right_click = [&](QPoint at) -> QMenu* {
