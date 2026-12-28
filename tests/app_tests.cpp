@@ -6219,14 +6219,21 @@ void run_align()
             offered == QStringList{"Default", "Left", "Center", "Right"},
           std::format("the sidebar's Alignment: Default of {}", offered.join(", ").toStdString()));
     look_at(&w, "align-sidebar-default");
-    if (box != nullptr)
+    // Chosen again if the sidebar was drawn anew under the first choice,
+    // which the window then ignores.
+    for (int tries = 0; tries < 5 && !w.isWindowModified(); ++tries)
     {
-      const int centre = box->findData(QString{"center"});
-      box->setCurrentIndex(centre);
-      emit box->activated(centre);
+      if (box = align_box(); box != nullptr)
+      {
+        const int centre = box->findData(QString{"center"});
+        box->setCurrentIndex(centre);
+        emit box->activated(centre);
+      }
+      wait_for([&] { return w.isWindowModified(); }, 2);
     }
     check(saved("  \\begin{center}\n    Lonely words here.\n  \\end{center}\n", true),
-          std::format("centered from the sidebar: {}", deck::test::read_file(root)));
+          std::format("centered from the sidebar ({}): {}", messages.join(" | ").toStdString(),
+                      deck::test::read_file(root)));
     check(wait_for([&] { return slide->property("selection").toString() == "block 1.1"; }, 30),
           std::format("the paragraph still selected, inside its environment: {}",
                       slide->property("selection").toString().toStdString()));
