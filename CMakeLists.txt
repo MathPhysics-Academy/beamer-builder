@@ -471,6 +471,11 @@ elseif(Qt6_FOUND)
       # non-system libraries such as ICU and libstdc++.
       set_property(TARGET beamer-builder beambu APPEND PROPERTY INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
       install(FILES $<TARGET_FILE:pdfium> DESTINATION ${CMAKE_INSTALL_LIBDIR})
+      # The deploy tool is sure to pick only xcb, so the offscreen plugin is
+      # added, to let the installed app be checked without a display.
+      if(TARGET Qt6::QOffscreenIntegrationPlugin)
+        install(FILES $<TARGET_FILE:Qt6::QOffscreenIntegrationPlugin> DESTINATION plugins/platforms)
+      endif()
     endif()
     qt_generate_deploy_app_script(
       TARGET beamer-builder
