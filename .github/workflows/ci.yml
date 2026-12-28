@@ -225,6 +225,14 @@ jobs:
             cm-super ghostscript \
             texlive-lang-japanese
 
+      # Once, here: left to the tests, each first LuaLaTeX or XeLaTeX build
+      # would index every font itself, several at a time.
+      - name: Index the fonts for LuaLaTeX and XeLaTeX
+        timeout-minutes: 15
+        run: |
+          fc-cache -f
+          luaotfload-tool --update
+
       - name: Install CMake ${{ env.CMAKE_VERSION }}
         run: |
           archive=cmake-${CMAKE_VERSION}-${{ matrix.cmake }}.tar.gz
@@ -280,7 +288,8 @@ jobs:
           fi
           status=0
           ctest --test-dir build --output-on-failure -LE app || status=1
-          ctest --test-dir build --output-on-failure -L app -j4 || status=1
+          # A failing or timed-out window test shows these traces.
+          DECK_TRACE=window,session ctest --test-dir build --output-on-failure -L app -j4 || status=1
           # The .deb and the .rpm, kept a week.
           (cd build && cpack) || status=1
           exit $status
