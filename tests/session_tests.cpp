@@ -427,7 +427,10 @@ void test_reopen()
     const auto b =
       rec.wait(from, [](const Snapshot& x) { return x.state == State::ready && x.shown && !x.shown->truth->reused; });
     check(b != nullptr && shown_pdf(*b).contains("REV1"), "reload: built");
-    check(runs() == first + 2, "reload: TeX ran again");
+    // The locator's run follows the truth's, which is all `b` waited for.
+    for (int tries = 0; tries < 100 && runs() < first + 2; ++tries)
+      std::this_thread::sleep_for(50ms);
+    check(runs() == first + 2, std::format("reload: TeX ran again ({} runs, {} before)", runs(), first));
   }
 
   // Changed while closed: the last build shown, marked, until the new one.
