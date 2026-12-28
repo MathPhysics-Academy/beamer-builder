@@ -482,6 +482,13 @@ elseif(Qt6_FOUND)
             file(REAL_PATH "${_deck_runtime_path}" _deck_runtime_path)
             if(NOT _deck_runtime_path MATCHES "^/(usr/)?lib(64)?/")
               install(FILES "${_deck_runtime_path}" DESTINATION ${CMAKE_INSTALL_LIBDIR} RENAME ${_deck_runtime})
+              # PDFium asks for libatomic and has no rpath of its own, so the
+              # programs ask first, and theirs finds this copy.
+              if(_deck_runtime STREQUAL "libatomic.so.1")
+                foreach(_deck_program beamer-builder beambu)
+                  target_link_options(${_deck_program} PRIVATE "LINKER:--no-as-needed,-latomic,--as-needed")
+                endforeach()
+              endif()
             endif()
           endif()
         endforeach()
