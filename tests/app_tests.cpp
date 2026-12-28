@@ -335,9 +335,18 @@ std::optional<double> text_contrast(QWidget* w, QWidget* top)
   const QRect r{w->mapTo(top, QPoint{0, 0}), w->size()};
   const QSignalBlocker quiet{w};
   auto set = [&](const QString& t) { label != nullptr ? label->setText(t) : button->setText(t); };
-  const QImage with = top->grab(r).toImage().convertToFormat(QImage::Format_ARGB32);
+  // Drawn at three times the size, so that a thin stroke still has a pixel
+  // of full ink and the colors are measured, not the smoothing.
+  auto large = [&] {
+    QPixmap page{r.size() * 3};
+    page.setDevicePixelRatio(3);
+    page.fill(Qt::transparent);
+    top->render(&page, QPoint{}, QRegion{r});
+    return page.toImage().convertToFormat(QImage::Format_ARGB32);
+  };
+  const QImage with = large();
   set(" ");
-  const QImage without = top->grab(r).toImage().convertToFormat(QImage::Format_ARGB32);
+  const QImage without = large();
   set(text);
   if (with.size() != without.size())
     return std::nullopt;
@@ -374,7 +383,9 @@ void lint_layout(QWidget* top, std::string_view where)
   {
     if (!w->isVisibleTo(top) || !text_field(w))
       continue;
-    if (auto ink = field_ink(w, top))
+    // The same letters in each, or one script's wider side bearing would
+    // read as a field set further in.
+    if (auto ink = field_ink(w, top, "Hx"))
       fields.emplace_back(w, *ink);
   }
   if (qEnvironmentVariableIsSet("DECK_APP_LINT_PRINT"))
