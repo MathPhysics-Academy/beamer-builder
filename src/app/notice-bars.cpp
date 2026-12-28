@@ -528,6 +528,9 @@ std::optional<ScriptFont> font_for(char32_t c)
       }
   if (family.isEmpty())
     return std::nullopt;
+  // Qt adds " [foundry]" to a family several foundries make; TeX takes the bare name.
+  if (const qsizetype foundry = family.lastIndexOf(" ["); foundry > 0 && family.endsWith(']'))
+    family.truncate(foundry);
   return ScriptFont{family, QString::fromUtf8(it->option), QFontDatabase::writingSystemName(it->system)};
 }
 

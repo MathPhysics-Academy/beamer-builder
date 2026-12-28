@@ -7944,6 +7944,8 @@ void run_fonts_bar()
     /// What the fix adds to the preamble that names fonts: ctex, whose Mac
     /// fonts this Mac may not have installed.
     std::string loads{};
+    /// The writing system the fix needs a font of the computer's for.
+    QFontDatabase::WritingSystem system{QFontDatabase::Any};
   };
   const std::string body = "\\begin{document}\n\\begin{frame}{T}\n  WORDS\n\\end{frame}\n\\end{document}\n";
   auto deck = [&](std::string_view preamble, std::string_view words) {
@@ -7959,11 +7961,25 @@ void run_fonts_bar()
     // Kanji first, but kana in the deck: Japanese, not Chinese.
     {"Japanese", deck("", "新しいスライド"), {"luatexja.sty"}, "Japanese", 1, "\\usepackage{luatexja}"},
     // A font the computer has with the script, whichever it is.
-    {"Greek", deck("", "Νέα διαφάνεια"), {"fontspec.sty"}, "Greek", 1, "\\setmainfont{"},
+    {"Greek", deck("", "Νέα διαφάνεια"), {"fontspec.sty"}, "Greek", 1, "\\setmainfont{", "", QFontDatabase::Greek},
     // Korean: ko.TeX, on pdfLaTeX still; or a font the computer has.
     {"Korean", deck("", "새 슬라이드"), {"kotex.sty"}, "Korean", 1, "\\usepackage{kotex}"},
-    {"Korean, a system font", deck("", "새 슬라이드"), {"fontspec.sty", "kotex.sty"}, "Korean", 2, "\\setmainfont{"},
-    {"Devanagari", deck("", "नई स्लाइड"), {"fontspec.sty"}, "Devanagari", 1, "[Script=Devanagari]"},
+    {"Korean, a system font",
+     deck("", "새 슬라이드"),
+     {"fontspec.sty", "kotex.sty"},
+     "Korean",
+     2,
+     "\\setmainfont{",
+     "",
+     QFontDatabase::Korean},
+    {"Devanagari",
+     deck("", "नई स्लाइड"),
+     {"fontspec.sty"},
+     "Devanagari",
+     1,
+     "[Script=Devanagari]",
+     "",
+     QFontDatabase::Devanagari},
     // Right to left: said, with no fix.
     {"Hebrew", deck("", "שקופית"), {}, "right to left", 0, ""},
   };
@@ -8000,6 +8016,11 @@ void run_fonts_bar()
       continue;
     }
 #endif
+    if (c.system != QFontDatabase::Any && QFontDatabase::families(c.system).isEmpty())
+    {
+      std::println("fonts bar, {}: no font for it on this computer, skipped", c.label);
+      continue;
+    }
     // Skipped when its fix names fonts this Mac lacks: TeX would wait on the
     // system's offer to download them, as the window's own check is off here.
     if (!c.loads.empty())
