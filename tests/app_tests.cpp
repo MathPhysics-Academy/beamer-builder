@@ -95,6 +95,16 @@ struct Scratch
 
 QString state(const deck::app::Window& w) { return w.findChild<QLabel*>("state")->text(); }
 
+/// The Problems pane's rows, joined for a message.
+std::string problems_said(const deck::app::Window& w)
+{
+  QStringList out;
+  if (const auto* list = w.findChild<QListWidget*>("problems"))
+    for (int i = 0; i < list->count(); ++i)
+      out << list->item(i)->text();
+  return out.join(" / ").toStdString();
+}
+
 /// Writes what every thread is doing, from macOS's `sample`, beside the
 /// DECK_APP_SHOTS pictures or in the temporary folder. For a wait that should
 /// not have run out; at most twice a run, as each takes a few seconds.
@@ -8032,8 +8042,14 @@ void run_fonts_bar()
     // ctex on a Windows without all of its Chinese fonts: the build stops
     // again, and TeX Live's fonts are offered.
     std::string also;
-    if (wait_for([&] { return bar->isVisibleTo(&w) || state(w).startsWith("Ready"); }, 300) && bar->isVisibleTo(&w) &&
-        label->text().contains("Windows's Chinese fonts"))
+    // Done once it is built, has failed, or the notice is back. The failure
+    // is the new build's, so the old one's words go first.
+    auto fresh = [&] { return wait_for([&] { return !state(w).startsWith("Build failed"); }, 30); };
+    fresh();
+    auto settled = [&] {
+      return bar->isVisibleTo(&w) || state(w).startsWith("Ready") || state(w).startsWith("Build failed");
+    };
+    if (wait_for(settled, 300) && bar->isVisibleTo(&w) && label->text().contains("Windows's Chinese fonts"))
     {
       if (!deck::engine::find_tex_file(tools, "FandolSong-Regular.otf"))
       {
@@ -8044,9 +8060,12 @@ void run_fonts_bar()
       fix->click();
       check(!bar->isVisibleTo(&w), std::format("fonts bar, {}: TeX Live's fonts taken, it goes", c.label));
       also = "\\PassOptionsToPackage{fontset=fandol}{ctex}";
+      fresh();
     }
-    check(wait_for([&] { return state(w).startsWith("Ready"); }, 300) && !bar->isVisibleTo(&w),
-          std::format("fonts bar, {}: and builds ({})", c.label, state(w).toStdString()));
+    const bool built = wait_for(settled, 300) && state(w).startsWith("Ready") && !bar->isVisibleTo(&w);
+    check(built, std::format("fonts bar, {}: and builds ({}; {})", c.label, state(w).toStdString(), problems_said(w)));
+    if (!built)
+      continue;
     w.findChild<QAction*>("save")->trigger();
     check(wait_for([&] { return deck::test::read_file(root).contains(c.written); }, 30),
           std::format("fonts bar, {}: the deck has {}", c.label, c.written));
