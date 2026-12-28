@@ -264,8 +264,11 @@ jobs:
       # runs whatever the other's result.
       - name: Test
         run: |
-          if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
-            echo "the window's tests are not registered"; exit 1
+          # Listed first: this shell has pipefail, and grep -q ends at its first
+          # match, so ctest, still writing, would fail the pipe.
+          listed=$(ctest --test-dir build -N -L app)
+          if ! grep -q 'Test *#' <<<"$listed"; then
+            echo "the window's tests are not registered"; tail -5 <<<"$listed"; exit 1
           fi
           status=0
           ctest --test-dir build --output-on-failure -LE app || status=1
