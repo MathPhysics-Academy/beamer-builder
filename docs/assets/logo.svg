@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Beamer Builder's icon at 16 and 32 px: beamer-builder.svg with less
+       in it, so what is left stays clear: one ring, thicker lines, larger
+       letters (Fira Sans Medium, as outlines), no vent or feet. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25385e"/><stop offset="1" stop-color="#111a2c"/></linearGradient>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="350" y1="700" x2="512" y2="540"><stop offset="0" stop-color="#ffe39a" stop-opacity="0.9"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0.3"/></linearGradient>
+    <clipPath id="screen"><rect x="212" y="196" width="600" height="338" rx="28"/></clipPath>
+  </defs>
+  <!-- The tile: macOS's icon grid, 824 of 1024 with rounded corners. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <!-- The beam, from the lens to the screen's lower edge. -->
+  <polygon points="356,668 236,532 790,532" fill="url(#beam)"/>
+  <g clip-path="url(#screen)">
+    <rect x="212" y="196" width="600" height="338" fill="#e8d3a6"/>
+    <path d="M512 365 L512 0 A420 420 0 0 1 875 575 Z" fill="#c4a46b"/>
+    <line x1="212" y1="365" x2="812" y2="365" stroke="#f7ecd2" stroke-width="14"/>
+    <line x1="512" y1="196" x2="512" y2="534" stroke="#f7ecd2" stroke-width="14"/>
+    <circle cx="512" cy="365" r="156" fill="none" stroke="#f7ecd2" stroke-width="18"/>
+    <path fill="#3a2a14" d="M 444.2 350.4 C 453 350.4 459.8 349.2 464.7 346.7 C 472.4 342.9 476.2 336 476.2 326 C 476.2 316 472.1 309.3 464 305.8 C 459.4 303.8 452.6 302.8 443.5 302.8 L 406.4 302.8 L 406.4 350.4 Z M 451.2 421.2 C 464 421.2 473.1 417.5 478.5 410.2 C 481.9 405.5 483.6 399.9 483.6 393.2 C 483.6 382.1 478.7 374.5 468.7 370.5 C 463.4 368.3 456.4 367.2 447.7 367.2 L 406.4 367.2 L 406.4 421.2 Z M 386 285.5 L 452 285.5 C 469.9 285.5 482.7 290.9 490.3 301.6 C 494.8 307.9 497 315.2 497 323.5 C 497 333.2 494.3 341.2 488.8 347.4 C 485.9 350.6 481.8 353.6 476.4 356.3 C 484.3 359.3 490.2 362.7 494.1 366.5 C 501 373.2 504.4 382.4 504.4 394.2 C 504.4 404.1 501.3 413 495.1 421 C 485.9 433 471.1 439 450.9 439 L 386 439 Z M 585 350.4 C 593.8 350.4 600.6 349.2 605.5 346.7 C 613.1 342.9 617 336 617 326 C 617 316 612.9 309.3 604.7 305.8 C 600.1 303.8 593.3 302.8 584.2 302.8 L 547.2 302.8 L 547.2 350.4 Z M 592 421.2 C 604.7 421.2 613.8 417.5 619.3 410.2 C 622.7 405.5 624.4 399.9 624.4 393.2 C 624.4 382.1 619.4 374.5 609.4 370.5 C 604.1 368.3 597.1 367.2 588.4 367.2 L 547.2 367.2 L 547.2 421.2 Z M 526.8 285.5 L 592.7 285.5 C 610.7 285.5 623.5 290.9 631.1 301.6 C 635.5 307.9 637.8 315.2 637.8 323.5 C 637.8 333.2 635 341.2 629.5 347.4 C 626.6 350.6 622.5 353.6 617.2 356.3 C 625 359.3 630.9 362.7 634.8 366.5 C 641.7 373.2 645.2 382.4 645.2 394.2 C 645.2 404.1 642.1 413 635.9 421 C 626.6 433 611.9 439 591.7 439 L 526.8 439 Z M 370.3 274.2 "/>
+  </g>
+  <rect x="172" y="640" width="238" height="150" rx="34" fill="#e3e7ee"/>
+  <circle cx="352" cy="706" r="58" fill="#26304a"/>
+  <circle cx="352" cy="706" r="36" fill="#ffe39a"/>
+</svg>

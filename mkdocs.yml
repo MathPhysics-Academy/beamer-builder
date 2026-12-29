@@ -14,6 +14,9 @@ copyright: Copyright &copy; 2026 Math/Physics Academy
 
 theme:
   name: zensical
+  # Copies of resources/icons/beamer-builder-small.svg and png/32.png.
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
   features:
     - content.code.copy
     - content.action.edit
