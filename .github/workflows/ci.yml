@@ -36,7 +36,8 @@ env:
   # so these are of the archives as first downloaded.
   PDFIUM_BUILD: 8165
   PDFIUM_SHA256_LINUX: ba7865e16c0271daab75256790be06c26272190afe6e2a70eae0bb39bb99089c
-  # GitHub's digests of the release assets, for 64-bit ARM Linux and Intel Macs.
+  # GitHub's digests of the release assets, for 64-bit ARM Linux and Intel
+  # Macs. No job uses the Intel Mac one; it is kept for building there.
   PDFIUM_SHA256_LINUX_ARM64: 338f5dcc907a20331812ae8ab01b16ff18966f4a247d790c8ad8fb49029d768b
   PDFIUM_SHA256_MAC_X64: 07285915b564e46a432a9909dbc1f15892885ca6489e3faeefc70dee77ed371a
   PDFIUM_SHA256_WINDOWS: ca7338ae7779b8b1b82f4580305c4d762d214f8df1d54b47647fe3cc75989ded
@@ -199,6 +200,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Fonts the window's tests draw with: Noto CJK for the Chinese, Japanese
+      # and Korean words, and Latin Modern for text edited on a slide. The
+      # Wayland, xcb and GTK libraries are what Qt's plugins link, which the
+      # .deb's dependency list is read from.
       - name: Install Ninja, OpenSSL, TeX and what Qt loads
         timeout-minutes: 20
         run: |
@@ -208,6 +213,10 @@ jobs:
             ninja-build libssl-dev ca-certificates curl xz-utils dpkg-dev file rpm \
             libgl1 libegl1 libopengl0 libxkbcommon0 libfontconfig1 \
             libfreetype6 libdbus-1-3 libglib2.0-0t64 fonts-dejavu-core \
+            fonts-noto-cjk lmodern fonts-lmodern \
+            libwayland-egl1 libwayland-cursor0 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libgtk-3-0t64 \
             libgl-dev libglx-dev libopengl-dev libegl-dev \
             texlive-latex-recommended \
             texlive-pictures texlive-xetex texlive-luatex \
@@ -215,6 +224,14 @@ jobs:
             texlive-lang-chinese texlive-lang-cyrillic texlive-lang-other \
             cm-super ghostscript \
             texlive-lang-japanese
+
+      # Once, here: left to the tests, each first LuaLaTeX or XeLaTeX build
+      # would index every font itself, several at a time.
+      - name: Index the fonts for LuaLaTeX and XeLaTeX
+        timeout-minutes: 15
+        run: |
+          fc-cache -f
+          luaotfload-tool --update
 
       - name: Install CMake ${{ env.CMAKE_VERSION }}
         run: |
@@ -263,12 +280,16 @@ jobs:
       # runs whatever the other's result.
       - name: Test
         run: |
-          if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
-            echo "the window's tests are not registered"; exit 1
+          # Listed first: this shell has pipefail, and grep -q ends at its first
+          # match, so ctest, still writing, would fail the pipe.
+          listed=$(ctest --test-dir build -N -L app)
+          if ! grep -q 'Test *#' <<<"$listed"; then
+            echo "the window's tests are not registered"; tail -5 <<<"$listed"; exit 1
           fi
           status=0
           ctest --test-dir build --output-on-failure -LE app || status=1
-          ctest --test-dir build --output-on-failure -L app -j4 || status=1
+          # A failing or timed-out window test shows these traces.
+          DECK_TRACE=window,session ctest --test-dir build --output-on-failure -L app -j4 || status=1
           # The .deb and the .rpm, kept a week.
           (cd build && cpack) || status=1
           exit $status
@@ -320,7 +341,8 @@ jobs:
           }
           Expand-Archive $archive -DestinationPath C:\
           "C:\cmake-$env:CMAKE_VERSION-windows-x86_64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-          choco install ninja -y --no-progress
+          # NSIS makes the installer (cpack); the runner image does not have it.
+          choco install ninja nsis -y --no-progress
 
       - name: Install PDFium
         shell: pwsh
@@ -351,6 +373,13 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (-not (Test-Path C:\TinyTeX\bin\windows\pdflatex.exe)) { throw "pdflatex.exe is not where it was expected" }
           "C:\TinyTeX\bin\windows" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          # TinyTeX has no import.sty, which a deck of a file per section uses.
+          # --force, as the app installs on Windows: tlmgr is older than the
+          # repository's, and its self-update is not run here.
+          & C:\TinyTeX\bin\windows\tlmgr.bat install --force import
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & C:\TinyTeX\bin\windows\kpsewhich.exe import.sty
+          if ($LASTEXITCODE) { throw "import.sty is not installed" }
 
       - name: Configure, build and test
         shell: pwsh
@@ -381,7 +410,8 @@ jobs:
           if ("${{ matrix.qt }}" -eq "true" -and -not (Select-String -Quiet -Path build/CMakeCache.txt -Pattern '^DECK_QT_SAME_CXX_LIBRARY:INTERNAL=1$')) {
             throw "the window would not be built: Qt not found, or its C++ library not this build's (above)"
           }
-          cmake --build build
+          # -k 0: go on past a failed file, so one run shows every warning.
+          cmake --build build -- -k 0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Without openssl, fetch_local would be left out silently.
           if (-not (ctest --test-dir build -N -R '^fetch_local$' | Select-String 'Total Tests: 1')) {
@@ -423,8 +453,9 @@ jobs:
           if-no-files-found: warn
 
   # macOS: Homebrew's Clang 23 and libc++ for `import std`, with Qt's own
-  # universal build. One disk image each for Apple silicon and Intel.
-  # The runners are macOS 15, the oldest the app supports, because Homebrew
+  # universal build, on Apple silicon. No Intel job: Homebrew has no
+  # prebuilt LLVM for Intel Macs, and building it outlasts the job.
+  # The runner is macOS 15, the oldest the app supports, because Homebrew
   # builds the libc++ and OpenSSL the bundle carries for the macOS it runs
   # on.
   macos:
@@ -439,10 +470,6 @@ jobs:
             runner: macos-15
             pdfium: mac-arm64
             pdfium_sha256: PDFIUM_SHA256_MAC_ARM64
-          - arch: x86_64
-            runner: macos-15-intel
-            pdfium: mac-x64
-            pdfium_sha256: PDFIUM_SHA256_MAC_X64
     steps:
       - uses: actions/checkout@v4
 
@@ -485,6 +512,12 @@ jobs:
           pdflatex=$(find "$RUNNER_TEMP/tinytex" -path '*/bin/*' -name pdflatex | head -1)
           [ -n "$pdflatex" ] || { echo "pdflatex is not in the archive where expected"; exit 1; }
           dirname "$pdflatex" >> "$GITHUB_PATH"
+          # TinyTeX has no import.sty, which a deck of a file per section uses.
+          # tlmgr installs nothing until it has updated itself.
+          tlmgr=$(dirname "$pdflatex")/tlmgr
+          "$tlmgr" update --self
+          "$tlmgr" install import
+          "$(dirname "$pdflatex")/kpsewhich" import.sty
 
       - name: Install Qt
         run: cmake -DPREFIX=deps/qt -DPLATFORM=mac -P cmake/install-qt.cmake
@@ -514,6 +547,7 @@ jobs:
             "-DCMAKE_PREFIX_PATH=$PWD/deps/install;$PWD/deps/qt" \
             "-DOPENSSL_ROOT_DIR=$OPENSSL" \
             "-DPDFium_DIR=$PWD/deps/pdfium" \
+            "-DCMAKE_TEST_LAUNCHER=$PWD/tests/support/stall-report.sh" \
             -DDECK_WERROR=ON
           # This job exists for the window, so fail if it would be left out,
           # and show the check's compile and link from the configure log.
@@ -530,7 +564,12 @@ jobs:
 
       # The window's tests run in parallel, the rest one at a time. Each set
       # runs whatever the other's result.
+      # A window test now and then stalls here until its time limit. The
+      # trace and stall-report.sh (the test launcher, above) show where.
       - name: Test
+        env:
+          DECK_TRACE: window,session
+          STALL_REPORT_AFTER: 45
         run: |
           if ! ctest --test-dir build -N -L app | grep -q 'Test *#'; then
             echo "the window's tests are not registered"; exit 1

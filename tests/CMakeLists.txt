@@ -442,7 +442,11 @@ if(DECK_PDFLATEX AND _deck_beamer_cls AND TARGET deck_app)
   endif()
   set(DECK_APP_LSAN ${CMAKE_CURRENT_SOURCE_DIR}/support/lsan-macos-frameworks.supp)
   set(_deck_app_parts ${CMAKE_CURRENT_BINARY_DIR}/app-parts.cmake)
+  # CMAKE_TEST_LAUNCHER (support/stall-report.sh, say) reaches only tests
+  # named by target, so it is handed to these.
+  set(DECK_APP_LAUNCHER "${CMAKE_TEST_LAUNCHER}")
   string(CONFIGURE [=[
+set(_launcher "@DECK_APP_LAUNCHER@")
 execute_process(COMMAND "$<TARGET_FILE:deck_app_tests>" --list
   OUTPUT_VARIABLE _parts RESULT_VARIABLE _listed ERROR_VARIABLE _said)
 if(NOT _listed EQUAL 0)
@@ -465,7 +469,7 @@ foreach(_line IN LISTS _parts)
   if(_count GREATER 2)
     list(GET _fields 2 _needs)
   endif()
-  add_test(app.${_name} "$<TARGET_FILE:deck_app_tests>" "@DECK_APP_CORPUS@")
+  add_test(app.${_name} ${_launcher} "$<TARGET_FILE:deck_app_tests>" "@DECK_APP_CORPUS@")
   set_tests_properties(app.${_name} PROPERTIES
     LABELS "needs-tex;app"
     TIMEOUT ${_seconds}

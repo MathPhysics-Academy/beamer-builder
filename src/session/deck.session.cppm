@@ -4778,8 +4778,12 @@ void Session::restore_rescued(const Request& r, Round& round)
       round.tell = true;
       return;
     }
-    if (*bytes != held->second && !perform(now, Change{{r.file, {difference(held->second, *bytes)}}}, round))
-      return;
+    if (*bytes != held->second)
+    {
+      Change change{{r.file, {difference(held->second, *bytes)}}};
+      if (!perform(now, std::move(change), round))
+        return;
+    }
   }
   std::error_code ec;
   std::filesystem::remove(saved, ec);

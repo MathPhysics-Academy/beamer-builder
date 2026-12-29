@@ -111,6 +111,12 @@ target_link_libraries(deck_engine
 if(WIN32)
   target_link_libraries(deck_engine PRIVATE crypt32 winhttp)
 endif()
+# GCC 16 defines Corosio's thread_local scheduler pointer a second time in
+# deck.engine-io.cpp, a module unit, and the linker refuses the copy in
+# Corosio's own library. Both name the one variable, so the first is kept.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(deck_engine INTERFACE "LINKER:-z,muldefs")
+endif()
 if(APPLE)
   target_link_libraries(deck_engine PRIVATE "-framework Security" "-framework CoreFoundation"
                                             "-framework SystemConfiguration")
@@ -462,9 +468,36 @@ elseif(Qt6_FOUND)
     if(NOT WIN32)
       # Linux keeps everything under one prefix. PDFium goes in lib, where
       # the rpath finds it, and the deploy tool copies in Qt and other
-      # non-system libraries such as ICU and libstdc++.
+      # libraries in its folder, such as ICU.
       set_property(TARGET beamer-builder beambu APPEND PROPERTY INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
       install(FILES $<TARGET_FILE:pdfium> DESTINATION ${CMAKE_INSTALL_LIBDIR})
+      # The deploy tool copies only what is in Qt's folder. A GCC newer than
+      # the system's has its own C++ runtime, which the system's cannot
+      # stand in for, so it goes in too.
+      if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        foreach(_deck_runtime libstdc++.so.6 libgcc_s.so.1 libatomic.so.1)
+          execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=${_deck_runtime}
+            OUTPUT_VARIABLE _deck_runtime_path OUTPUT_STRIP_TRAILING_WHITESPACE)
+          if(IS_ABSOLUTE "${_deck_runtime_path}")
+            file(REAL_PATH "${_deck_runtime_path}" _deck_runtime_path)
+            if(NOT _deck_runtime_path MATCHES "^/(usr/)?lib(64)?/")
+              install(FILES "${_deck_runtime_path}" DESTINATION ${CMAKE_INSTALL_LIBDIR} RENAME ${_deck_runtime})
+              # PDFium asks for libatomic and has no rpath of its own, so the
+              # programs ask first, and theirs finds this copy.
+              if(_deck_runtime STREQUAL "libatomic.so.1")
+                foreach(_deck_program beamer-builder beambu)
+                  target_link_options(${_deck_program} PRIVATE "LINKER:--no-as-needed,-latomic,--as-needed")
+                endforeach()
+              endif()
+            endif()
+          endif()
+        endforeach()
+      endif()
+      # The deploy tool is sure to pick only xcb, so the offscreen plugin is
+      # added, to let the installed app be checked without a display.
+      if(TARGET Qt6::QOffscreenIntegrationPlugin)
+        install(FILES $<TARGET_FILE:Qt6::QOffscreenIntegrationPlugin> DESTINATION plugins/platforms)
+      endif()
     endif()
     qt_generate_deploy_app_script(
       TARGET beamer-builder

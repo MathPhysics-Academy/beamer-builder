@@ -95,6 +95,16 @@ struct Scratch
 
 QString state(const deck::app::Window& w) { return w.findChild<QLabel*>("state")->text(); }
 
+/// The Problems pane's rows, joined for a message.
+std::string problems_said(const deck::app::Window& w)
+{
+  QStringList out;
+  if (const auto* list = w.findChild<QListWidget*>("problems"))
+    for (int i = 0; i < list->count(); ++i)
+      out << list->item(i)->text();
+  return out.join(" / ").toStdString();
+}
+
 /// Writes what every thread is doing, from macOS's `sample`, beside the
 /// DECK_APP_SHOTS pictures or in the temporary folder. For a wait that should
 /// not have run out; at most twice a run, as each takes a few seconds.
@@ -335,9 +345,18 @@ std::optional<double> text_contrast(QWidget* w, QWidget* top)
   const QRect r{w->mapTo(top, QPoint{0, 0}), w->size()};
   const QSignalBlocker quiet{w};
   auto set = [&](const QString& t) { label != nullptr ? label->setText(t) : button->setText(t); };
-  const QImage with = top->grab(r).toImage().convertToFormat(QImage::Format_ARGB32);
+  // Drawn at three times the size, so that a thin stroke still has a pixel
+  // of full ink and the colors are measured, not the smoothing.
+  auto large = [&] {
+    QPixmap page{r.size() * 3};
+    page.setDevicePixelRatio(3);
+    page.fill(Qt::transparent);
+    top->render(&page, QPoint{}, QRegion{r});
+    return page.toImage().convertToFormat(QImage::Format_ARGB32);
+  };
+  const QImage with = large();
   set(" ");
-  const QImage without = top->grab(r).toImage().convertToFormat(QImage::Format_ARGB32);
+  const QImage without = large();
   set(text);
   if (with.size() != without.size())
     return std::nullopt;
@@ -374,7 +393,9 @@ void lint_layout(QWidget* top, std::string_view where)
   {
     if (!w->isVisibleTo(top) || !text_field(w))
       continue;
-    if (auto ink = field_ink(w, top))
+    // The same letters in each, or one script's wider side bearing would
+    // read as a field set further in.
+    if (auto ink = field_ink(w, top, "Hx"))
       fields.emplace_back(w, *ink);
   }
   if (qEnvironmentVariableIsSet("DECK_APP_LINT_PRINT"))
@@ -930,9 +951,9 @@ void run(const fs::path& corpus)
               formats, [](const QTextLayout::FormatRange& r) { return r.format.foreground().style() != Qt::NoBrush; }),
           std::format("the source is highlighted: {}", first.text().toStdString()));
     // \begin and \end, with the environment's name, in bold; plain words not.
-    auto bold_at = [](const QTextBlock& b, qsizetype at) {
+    auto bold_at = [](const QTextBlock& b, qsizetype column) {
       return std::ranges::any_of(b.layout()->formats(), [&](const QTextLayout::FormatRange& r) {
-        return r.start <= at && at < r.start + r.length && r.format.fontWeight() == QFont::Bold;
+        return r.start <= column && column < r.start + r.length && r.format.fontWeight() == QFont::Bold;
       });
     };
     bool begin_bold = false;
@@ -1152,8 +1173,13 @@ void run_other_preambles()
   const fs::path one = s.dir / "deck" / "frames" / "one.tex";
   check(wait_for([&] { return deck::test::read_file(one).contains("\\setbeamercolor{structure}{fg=ruby}"); }, 30),
         std::format("a frame file has the root's color, and what it names: {}", deck::test::read_file(one)));
-  check(deck::test::read_file(one).contains("\\definecolor{ruby}{RGB}{125,25,34}") &&
-          deck::test::read_file(s.dir / "deck" / "frames" / "two.tex").contains("fg=ruby"),
+  // Waited for: the save writes the files one after another.
+  check(wait_for(
+          [&] {
+            return deck::test::read_file(one).contains("\\definecolor{ruby}{RGB}{125,25,34}") &&
+                   deck::test::read_file(s.dir / "deck" / "frames" / "two.tex").contains("fg=ruby");
+          },
+          30),
         "both, with the definition the color names");
   check(wait_for(
           [&] {
@@ -1776,7 +1802,7 @@ void run_fonts()
   auto* bar = w.findChild<QWidget*>("fontsBar");
   auto* said = w.findChild<QLabel*>("fontsLabel");
   auto* again = w.findChild<QPushButton*>("fontsFix1");
-  auto* font_book = w.findChild<QPushButton*>("fontsFix2");
+  [[maybe_unused]] auto* font_book = w.findChild<QPushButton*>("fontsFix2");
   auto* fandol = w.findChild<QPushButton*>("fontsFix3");
   auto* without = w.findChild<QPushButton*>("fontsFix4");
   check(!bar->isVisibleTo(&w), "the first deck's failed fonts not said of the deck opened since");
@@ -3442,9 +3468,9 @@ void run_theme_group()
   // out: the accent went back to the theme's (whale keeps Beamer's blue).
   check(wait_for(
           [&] {
-            auto* accent = w.findChild<QPushButton*>("colour:structure:fg");
-            return accent != nullptr && accent->property("shown").toString() == "#3333b2" &&
-                   accent->property("fromTheme").toBool();
+            auto* again = w.findChild<QPushButton*>("colour:structure:fg");
+            return again != nullptr && again->property("shown").toString() == "#3333b2" &&
+                   again->property("fromTheme").toBool();
           },
           60),
         std::format("the colors worked out again after quick edits: accent {}",
@@ -3987,9 +4013,9 @@ void run_new_deck()
         const QStringList parts = word.split(' ');
         if (parts.size() == 3 && parts[0] == wanted)
         {
-          const double s = slide->property("pageScale").toDouble();
-          return QPoint{static_cast<int>(slide->property("pageOriginX").toDouble() + parts[1].toDouble() * s),
-                        static_cast<int>(slide->property("pageOriginY").toDouble() + parts[2].toDouble() * s)};
+          const double scale = slide->property("pageScale").toDouble();
+          return QPoint{static_cast<int>(slide->property("pageOriginX").toDouble() + parts[1].toDouble() * scale),
+                        static_cast<int>(slide->property("pageOriginY").toDouble() + parts[2].toDouble() * scale)};
         }
       }
       return QPoint{};
@@ -4830,8 +4856,8 @@ void run_moves()
         "Move Up: Opening above Closing");
   check(ready(), "built");
   // The slide's menu: a paragraph between others moves either way.
-  auto slide_menu = [&](QPoint at) -> QMenu* {
-    QContextMenuEvent e{QContextMenuEvent::Mouse, at, slide->mapToGlobal(at)};
+  auto slide_menu = [&](QPoint where) -> QMenu* {
+    QContextMenuEvent e{QContextMenuEvent::Mouse, where, slide->mapToGlobal(where)};
     QApplication::sendEvent(slide, &e);
     QMenu* menu = nullptr;
     wait_for(
@@ -6121,14 +6147,20 @@ void run_align()
   });
   auto ready_at = [&](const QString& name) {
     std::optional<QPoint> at;
-    wait_for(
-      [&] {
-        at = word(name);
-        return !w.isWindowModified() && built(w, 1) && slide->property("locatable").toBool() && at.has_value();
-      },
-      120);
-    QTest::qWait(500);
-    at = word(name);
+    auto ready = [&] {
+      at = word(name);
+      return !w.isWindowModified() && state(w).startsWith("Ready") && slide->property("locatable").toBool() &&
+             at.has_value();
+    };
+    // Ready twice, half a second apart: the first may be the reading from
+    // before an undo just asked for, which the window has yet to hear of.
+    for (int tries = 0; tries < 20; ++tries)
+    {
+      wait_for(ready, 120);
+      QTest::qWait(500);
+      if (ready())
+        break;
+    }
     return at;
   };
   auto right_click = [&](QPoint at) -> QMenu* {
@@ -6187,14 +6219,21 @@ void run_align()
             offered == QStringList{"Default", "Left", "Center", "Right"},
           std::format("the sidebar's Alignment: Default of {}", offered.join(", ").toStdString()));
     look_at(&w, "align-sidebar-default");
-    if (box != nullptr)
+    // Chosen again if the sidebar was drawn anew under the first choice,
+    // which the window then ignores.
+    for (int tries = 0; tries < 5 && !w.isWindowModified(); ++tries)
     {
-      const int centre = box->findData(QString{"center"});
-      box->setCurrentIndex(centre);
-      emit box->activated(centre);
+      if (box = align_box(); box != nullptr)
+      {
+        const int centre = box->findData(QString{"center"});
+        box->setCurrentIndex(centre);
+        emit box->activated(centre);
+      }
+      wait_for([&] { return w.isWindowModified(); }, 2);
     }
     check(saved("  \\begin{center}\n    Lonely words here.\n  \\end{center}\n", true),
-          std::format("centered from the sidebar: {}", deck::test::read_file(root)));
+          std::format("centered from the sidebar ({}): {}", messages.join(" | ").toStdString(),
+                      deck::test::read_file(root)));
     check(wait_for([&] { return slide->property("selection").toString() == "block 1.1"; }, 30),
           std::format("the paragraph still selected, inside its environment: {}",
                       slide->property("selection").toString().toStdString()));
@@ -6466,7 +6505,9 @@ void run_menus_by_kind()
     QMenu* menu = open_menu(slide, selection_middle(), "slideMenu");
     check(choose(menu, "slideMenuReplaceImage") && saved("other.png}", true) &&
             deck::test::read_file(root).contains("\\includegraphics[width=3cm,height=2cm]{"),
-          std::format("Replace Image… writes the new picture, the size kept: {}", deck::test::read_file(root)));
+          std::format("Replace Image… writes the new picture, the size kept (the window says '{}'; selection {}): {}",
+                      w.statusBar()->currentMessage().toStdString(),
+                      slide->property("selection").toString().toStdString(), deck::test::read_file(root)));
     undo();
     check(saved("{pic}\n", true), std::format("undone: {}", deck::test::read_file(root)));
   }
@@ -6631,11 +6672,15 @@ void run_slide_menu()
           std::format("title: the pane's cursor on Pears selects it ({})",
                       slide->property("selection").toString().toStdString()));
     title->setFocus();
-    check(wait_for([&] { return slide->property("selection").toString() == "title"; }, 10) &&
-            slide->property("selectionBoxes").toInt() > 0,
-          std::format("the title's field given the keyboard: the title selected on the slide ({}, {} boxes)",
-                      slide->property("selection").toString().toStdString(),
-                      slide->property("selectionBoxes").toInt()));
+    // Its boxes are waited for too: they are drawn after the selection is set.
+    check(
+      wait_for(
+        [&] {
+          return slide->property("selection").toString() == "title" && slide->property("selectionBoxes").toInt() > 0;
+        },
+        10),
+      std::format("the title's field given the keyboard: the title selected on the slide ({}, {} boxes)",
+                  slide->property("selection").toString().toStdString(), slide->property("selectionBoxes").toInt()));
     look_at(&w, "slide-menu-title-from-field");
     source->setFocus();
     {
@@ -7906,6 +7951,8 @@ void run_fonts_bar()
     /// What the fix adds to the preamble that names fonts: ctex, whose Mac
     /// fonts this Mac may not have installed.
     std::string loads{};
+    /// The writing system the fix needs a font of the computer's for.
+    QFontDatabase::WritingSystem system{QFontDatabase::Any};
   };
   const std::string body = "\\begin{document}\n\\begin{frame}{T}\n  WORDS\n\\end{frame}\n\\end{document}\n";
   auto deck = [&](std::string_view preamble, std::string_view words) {
@@ -7921,11 +7968,25 @@ void run_fonts_bar()
     // Kanji first, but kana in the deck: Japanese, not Chinese.
     {"Japanese", deck("", "新しいスライド"), {"luatexja.sty"}, "Japanese", 1, "\\usepackage{luatexja}"},
     // A font the computer has with the script, whichever it is.
-    {"Greek", deck("", "Νέα διαφάνεια"), {"fontspec.sty"}, "Greek", 1, "\\setmainfont{"},
+    {"Greek", deck("", "Νέα διαφάνεια"), {"fontspec.sty"}, "Greek", 1, "\\setmainfont{", "", QFontDatabase::Greek},
     // Korean: ko.TeX, on pdfLaTeX still; or a font the computer has.
     {"Korean", deck("", "새 슬라이드"), {"kotex.sty"}, "Korean", 1, "\\usepackage{kotex}"},
-    {"Korean, a system font", deck("", "새 슬라이드"), {"fontspec.sty", "kotex.sty"}, "Korean", 2, "\\setmainfont{"},
-    {"Devanagari", deck("", "नई स्लाइड"), {"fontspec.sty"}, "Devanagari", 1, "[Script=Devanagari]"},
+    {"Korean, a system font",
+     deck("", "새 슬라이드"),
+     {"fontspec.sty", "kotex.sty"},
+     "Korean",
+     2,
+     "\\setmainfont{",
+     "",
+     QFontDatabase::Korean},
+    {"Devanagari",
+     deck("", "नई स्लाइड"),
+     {"fontspec.sty"},
+     "Devanagari",
+     1,
+     "[Script=Devanagari]",
+     "",
+     QFontDatabase::Devanagari},
     // Right to left: said, with no fix.
     {"Hebrew", deck("", "שקופית"), {}, "right to left", 0, ""},
   };
@@ -7962,6 +8023,11 @@ void run_fonts_bar()
       continue;
     }
 #endif
+    if (c.system != QFontDatabase::Any && QFontDatabase::families(c.system).isEmpty())
+    {
+      std::println("fonts bar, {}: no font for it on this computer, skipped", c.label);
+      continue;
+    }
     // Skipped when its fix names fonts this Mac lacks: TeX would wait on the
     // system's offer to download them, as the window's own check is off here.
     if (!c.loads.empty())
@@ -8004,8 +8070,14 @@ void run_fonts_bar()
     // ctex on a Windows without all of its Chinese fonts: the build stops
     // again, and TeX Live's fonts are offered.
     std::string also;
-    if (wait_for([&] { return bar->isVisibleTo(&w) || state(w).startsWith("Ready"); }, 300) && bar->isVisibleTo(&w) &&
-        label->text().contains("Windows's Chinese fonts"))
+    // Done once it is built, has failed, or the notice is back. The failure
+    // is the new build's, so the old one's words go first.
+    auto fresh = [&] { return wait_for([&] { return !state(w).startsWith("Build failed"); }, 30); };
+    fresh();
+    auto settled = [&] {
+      return bar->isVisibleTo(&w) || state(w).startsWith("Ready") || state(w).startsWith("Build failed");
+    };
+    if (wait_for(settled, 300) && bar->isVisibleTo(&w) && label->text().contains("Windows's Chinese fonts"))
     {
       if (!deck::engine::find_tex_file(tools, "FandolSong-Regular.otf"))
       {
@@ -8016,9 +8088,12 @@ void run_fonts_bar()
       fix->click();
       check(!bar->isVisibleTo(&w), std::format("fonts bar, {}: TeX Live's fonts taken, it goes", c.label));
       also = "\\PassOptionsToPackage{fontset=fandol}{ctex}";
+      fresh();
     }
-    check(wait_for([&] { return state(w).startsWith("Ready"); }, 300) && !bar->isVisibleTo(&w),
-          std::format("fonts bar, {}: and builds ({})", c.label, state(w).toStdString()));
+    const bool built = wait_for(settled, 300) && state(w).startsWith("Ready") && !bar->isVisibleTo(&w);
+    check(built, std::format("fonts bar, {}: and builds ({}; {})", c.label, state(w).toStdString(), problems_said(w)));
+    if (!built)
+      continue;
     w.findChild<QAction*>("save")->trigger();
     check(wait_for([&] { return deck::test::read_file(root).contains(c.written); }, 30),
           std::format("fonts bar, {}: the deck has {}", c.label, c.written));

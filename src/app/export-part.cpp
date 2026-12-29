@@ -54,8 +54,8 @@ void ExportPart::add_menu(QMenu* file)
 {
   QMenu* menu = file->addMenu(tr("&Export"));
   menu->setObjectName("exportMenu");
-  auto export_action = [](QMenu* menu, const QString& text, const char* name, auto run) {
-    QAction* a = menu->addAction(text);
+  auto export_action = [](QMenu* into, const QString& text, const char* name, auto run) {
+    QAction* a = into->addAction(text);
     a->setObjectName(name);
     QObject::connect(a, &QAction::triggered, a, run);
   };

@@ -2452,23 +2452,24 @@ private:
   int bottom_room_{0};
 };
 
-/// TeX Live's Latin Modern OpenType folder, in the texmf-dist beside
-/// pdftex's real path, since texbin is only a link.
-inline const std::optional<fs::path>& latin_modern_folder()
+/// TeX Live's Latin Modern OpenType folder: in the texmf-dist beside
+/// pdftex's real path, since texbin is only a link. A Linux distribution's
+/// TeX keeps its fonts elsewhere, so there kpsewhich is asked for one.
+inline const std::optional<fs::path>& latin_modern_folder(const engine::ToolSearch& search)
 {
-  static const std::optional<fs::path> folder = [] -> std::optional<fs::path> {
-    const auto tex = engine::find_program("pdftex");
-    if (!tex)
-      return std::nullopt;
+  static const std::optional<fs::path> folder = [&search] -> std::optional<fs::path> {
     std::error_code ec;
-    const fs::path real = fs::canonical(tex->program, ec);
-    if (ec)
-      return std::nullopt;
-    fs::path dir =
-      real.parent_path().parent_path().parent_path() / "texmf-dist" / "fonts" / "opentype" / "public" / "lm";
-    if (!fs::is_directory(dir, ec))
-      return std::nullopt;
-    return dir;
+    if (const auto tex = engine::find_program("pdftex"))
+    {
+      const fs::path real = fs::canonical(tex->program, ec);
+      const fs::path dir =
+        real.parent_path().parent_path().parent_path() / "texmf-dist" / "fonts" / "opentype" / "public" / "lm";
+      if (!ec && fs::is_directory(dir, ec))
+        return dir;
+    }
+    if (const auto one = engine::find_tex_file(search, "lmroman10-regular.otf"))
+      return one->parent_path();
+    return std::nullopt;
   }();
   return folder;
 }
@@ -2578,7 +2579,7 @@ inline std::optional<fs::path> tex_font_file(const engine::ToolSearch& search, s
   std::optional<fs::path> file;
   std::error_code ec;
   const std::string twin = latin_modern_twin(lower);
-  if (const std::optional<fs::path>& lm = latin_modern_folder(); lm && (!twin.empty() || lower.starts_with("lm")))
+  if (const std::optional<fs::path>& lm = latin_modern_folder(search); lm && (!twin.empty() || lower.starts_with("lm")))
   {
     std::vector<std::string> names;
     if (twin.empty())

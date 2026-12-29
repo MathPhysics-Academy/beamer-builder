@@ -338,7 +338,8 @@ std::vector<Char> Document::chars(int index) const
       c.size = FPDFText_GetFontSize(p.text, i);
       std::array<char, 128> name{};
       int flags = 0;
-      const unsigned long got = FPDFText_GetFontInfo(p.text, i, name.data(), name.size(), &flags);
+      const unsigned long got =
+        FPDFText_GetFontInfo(p.text, i, name.data(), static_cast<unsigned long>(name.size()), &flags);
       if (got > 1 && got <= name.size())
       {
         std::string_view font{name.data(), got - 1}; // less its NUL

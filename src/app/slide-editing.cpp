@@ -970,7 +970,7 @@ void SlideEditing::resize_selected(double x)
     return;
   const QRectF area = bounds(selection_rects);
   const double width = std::max(4.0, x - area.left());
-  const auto change =
+  auto change =
     session::resize_image(session::format_target(*snap->source, frames, selection), width / area.width(), width);
   if (!change)
   {

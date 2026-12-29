@@ -150,7 +150,9 @@ bool system_library(std::string_view path)
     "/";
   return length > 0 && under(path, folder);
 #else
-  return under(path, "/lib/") || under(path, "/lib64/") || under(path, "/usr/lib/") || under(path, "/usr/lib64/");
+  // No folder: the kernel's own, linux-vdso.
+  return !path.contains('/') || under(path, "/lib/") || under(path, "/lib64/") || under(path, "/usr/lib/") ||
+         under(path, "/usr/lib64/");
 #endif
 }
 

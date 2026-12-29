@@ -138,7 +138,9 @@ void test_process(const fs::path& scratch)
   bool gone = false;
   for (int i = 0; i < 40 && !gone && !grandchild.empty(); ++i)
   {
-    gone = sh(std::format("kill -0 {} 2>/dev/null", grandchild)).exit_code != 0;
+    // Ended but not yet reaped counts: in a container nothing may reap it.
+    gone = sh(std::format("kill -0 {0} 2>/dev/null && ! grep -qs '^State:[[:space:]]*Z' /proc/{0}/status", grandchild))
+             .exit_code != 0;
     if (!gone)
       std::this_thread::sleep_for(50ms);
   }

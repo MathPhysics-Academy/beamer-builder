@@ -461,7 +461,7 @@ struct KnownScript
 const std::array<KnownScript, 19>& known_scripts()
 {
   static const std::array<KnownScript, 19> known{{
-    {QChar::Script_Greek, QFontDatabase::Greek, "", {"Helvetica", "Noto Sans", "Arial"}},
+    {QChar::Script_Greek, QFontDatabase::Greek, "", {"Helvetica", "Noto Sans", "Arial", "DejaVu Sans"}},
     {QChar::Script_Armenian, QFontDatabase::Armenian, "", {"Mshtakan", "Noto Sans Armenian", "Sylfaen"}},
     {QChar::Script_Georgian, QFontDatabase::Georgian, "", {"Helvetica", "Noto Sans Georgian", "Sylfaen"}},
     {QChar::Script_Devanagari,
@@ -521,7 +521,9 @@ std::optional<ScriptFont> font_for(char32_t c)
     }
   if (family.isEmpty())
     for (const QString& f : installed)
-      if (!f.startsWith('.'))
+      // Not one several foundries make: on Linux that is often a Type 1
+      // copy, which XeLaTeX cannot embed.
+      if (!f.startsWith('.') && !f.endsWith(']'))
       {
         family = f;
         break;

@@ -59,6 +59,12 @@ BOOL WINAPI on_console_event(DWORD)
 }
 #endif
 
+#if !defined(_WIN32)
+/// Does nothing: with a handler, SIGUSR1 is kept for sigwait even where the
+/// signals beambu was started with are ignored.
+extern "C" void wake_signal(int) {}
+#endif
+
 /// Handles Ctrl-C and TERM while it lives. It lives in run_tool so its thread
 /// is joined before beambu's statics are destroyed; otherwise a signal during
 /// exit could reach a stop_source that is already gone.
@@ -79,11 +85,18 @@ public:
     // int-to-unsigned conversion trips -Wsign-conversion.
     (sigaddset)(&wanted_, SIGINT);
     (sigaddset)(&wanted_, SIGTERM);
-    if (::pthread_sigmask(SIG_BLOCK, &wanted_, nullptr) != 0)
+    // The destructor's wake. Not SIGINT: a shell starts `beambu … &` with
+    // SIGINT ignored, an ignored signal never reaches sigwait, and the join
+    // would wait forever.
+    (sigaddset)(&wanted_, SIGUSR1);
+    struct sigaction wake{};
+    wake.sa_handler = wake_signal;
+    sigemptyset(&wake.sa_mask);
+    if (::sigaction(SIGUSR1, &wake, nullptr) != 0 || ::pthread_sigmask(SIG_BLOCK, &wanted_, nullptr) != 0)
       return;
     taker_ = std::thread{[this] {
       int got = 0;
-      if (::sigwait(&wanted_, &got) == 0 && !leaving_.load())
+      if (::sigwait(&wanted_, &got) == 0 && got != SIGUSR1 && !leaving_.load())
         interrupted().request_stop();
     }};
 #endif
@@ -96,10 +109,10 @@ public:
 #else
     if (!taker_.joinable())
       return;
-    // Wake the thread's sigwait; `leaving_` keeps this signal from counting
-    // as a request to stop.
+    // Wake the thread's sigwait; `leaving_` keeps a signal that arrives
+    // now from counting as a request to stop.
     leaving_.store(true);
-    ::pthread_kill(taker_.native_handle(), SIGINT);
+    ::pthread_kill(taker_.native_handle(), SIGUSR1);
     taker_.join();
 #endif
   }

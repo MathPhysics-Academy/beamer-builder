@@ -200,8 +200,8 @@ where it stopped. There are three areas:
 - **Windows, MSVC:** a Release build with the window and the installer,
   and an address sanitizer build without the window
   ([Building on Windows](building-windows.md)).
-- **macOS, Clang 23 with the window:** a Release build on Apple silicon
-  and on Intel, with the window's tests and a disk image for each.
+- **macOS, Clang 23 with the window:** a Release build on Apple silicon,
+  with the window's tests and a disk image. CI has no Intel Mac job.
 - **Fuzzing:** each fuzz target runs for three minutes.
 
 The docs site is built by `.github/workflows/docs.yml`

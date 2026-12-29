@@ -371,6 +371,8 @@ void Presenting::Impl::build_presenter_top(QVBoxLayout* outer)
   QFont medium = frame_label->font();
   medium.setPointSizeF(medium.pointSizeF() * 1.25);
   frame_label->setFont(medium);
+  // A long title takes a second line on a narrow screen, not a cut end.
+  frame_label->setWordWrap(true);
   time_of_day = new QLabel{presenter.get()};
   time_of_day->setObjectName("presentClock");
   time_of_day->setFont(medium);

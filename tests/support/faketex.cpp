@@ -15,7 +15,7 @@
 //   otherwise        <out>/<name>.pdf, "%PDF-fake " and every REV<digits>
 //                    of the file, and a log of one page
 // If a file `faketex-count` is in <out> or a folder above it, it names a file
-// that gets a line "run" each time the program runs.
+// that gets a line "run" each time the program runs on a file with a REV.
 
 #include <chrono>
 #include <cstddef>
@@ -72,7 +72,9 @@ int main(int argc, char** argv)
   const fs::path root = argv[argc - 1];
   const std::string name = root.stem().string();
 
-  fs::path above = fs::absolute(out);
+  const std::string text = read(root);
+  // A deck's runs only: the run for a theme's colors names no REV.
+  fs::path above = text.contains("REV") ? fs::absolute(out) : fs::path{};
   for (int k = 0; k < 6 && !above.empty(); ++k)
   {
     if (const std::string to = read(above / "faketex-count"); !to.empty())
@@ -86,7 +88,6 @@ int main(int argc, char** argv)
     above = above.parent_path();
   }
 
-  const std::string text = read(root);
   if (text.contains("SLOW"))
     std::this_thread::sleep_for(std::chrono::seconds{30});
   if (text.contains("PAGES"))

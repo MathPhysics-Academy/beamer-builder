@@ -74,7 +74,7 @@ Run them from the top of your checkout.
    [cmake.org](https://cmake.org/download/) or Kitware's releases on
    GitHub.
 3. Unpack PDFium for your Mac, using `pdfium-mac-arm64.tgz` on Apple
-   silicon or `pdfium-mac-x64.tgz` on an Intel Mac. CI checks each archive against
+   silicon or `pdfium-mac-x64.tgz` on an Intel Mac. Check the archive against
    the SHA-256 pinned in `ci.yml` (`PDFIUM_SHA256_MAC_ARM64`,
    `PDFIUM_SHA256_MAC_X64`).
 

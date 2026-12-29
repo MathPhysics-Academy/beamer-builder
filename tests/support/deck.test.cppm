@@ -41,9 +41,17 @@ void check(bool ok, std::string_view what, std::source_location at = std::source
   return failures == 0 ? 0 : 1;
 }
 
+/// The file's bytes; a failed check if it cannot be read. On Windows a read
+/// fails at the instant a save swaps the new file in, so a file that is there
+/// is tried again for a second.
 [[nodiscard]] std::string read_file(const std::filesystem::path& path)
 {
   auto bytes = deck::engine::read_file(path);
+  for (int tries = 0; !bytes && tries < 50 && std::filesystem::exists(path); ++tries)
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds{20});
+    bytes = deck::engine::read_file(path);
+  }
   check(bytes.has_value(), bytes ? "" : bytes.error());
   return bytes.value_or(std::string{});
 }

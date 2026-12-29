@@ -1012,7 +1012,8 @@ QWidget* FormatPart::theme_group(QWidget* parent)
   navigation->setToolTip(tr("Beamer's small arrows at the bottom right of each slide"));
   navigation->setChecked(!beamer::navigation_symbols_hidden(bytes, tree));
   QObject::connect(navigation, &QCheckBox::toggled, format_area, [this](bool shown) {
-    core_.edit_root([shown](std::string_view b, const Node& t) { return beamer::set_navigation_symbols(b, t, shown); });
+    core_.edit_root(
+      [shown](std::string_view b, const Node& parsed) { return beamer::set_navigation_symbols(b, parsed, shown); });
   });
   form->addRow(navigation);
   auto* gap = new QWidget{box};
@@ -1271,10 +1272,10 @@ void FormatPart::add_other_preambles(QWidget* container, QVBoxLayout* stack)
                         "one step to undo")
                        .arg(root_name));
     QObject::connect(give, &QPushButton::clicked, format_area, [this] {
-      const auto& snap = core_.snapshot();
-      if (!snap || !snap->source || core_.deck_session() == nullptr)
+      const auto& now = core_.snapshot();
+      if (!now || !now->source || core_.deck_session() == nullptr)
         return;
-      core_.send_edit(session::root_look_to_others(*snap->source));
+      core_.send_edit(session::root_look_to_others(*now->source));
     });
     note_column->addWidget(give);
   }

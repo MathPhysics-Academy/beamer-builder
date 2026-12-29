@@ -54,6 +54,21 @@ export namespace deck::engine
   return std::string{u.begin(), u.end()};
 }
 
+/// Rename `temp` over `target`. Windows refuses while another program has
+/// `target` open, as a reader or a virus scanner does for a moment, so the
+/// rename is tried again for up to a second.
+void rename_over(const std::filesystem::path& temp, const std::filesystem::path& target, std::error_code& ec)
+{
+  std::filesystem::rename(temp, target, ec);
+#if defined(_WIN32)
+  for (int tries = 0; ec == std::errc::permission_denied && tries < 50; ++tries)
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds{20});
+    std::filesystem::rename(temp, target, ec);
+  }
+#endif
+}
+
 /// Replace a file's contents by writing a new file beside it and renaming
 /// it over the old one, so a failure never leaves half a file. A symbolic
 /// link is written through and stays a link.
@@ -109,7 +124,7 @@ export namespace deck::engine
   if (failing(Fault::rename, target))
     ec = std::make_error_code(std::errc::permission_denied);
   else
-    fs::rename(temp, target, ec);
+    rename_over(temp, target, ec);
   if (ec)
     return fail(std::format("{}: {}", target.string(), ec.message()));
   // On POSIX the rename survives a crash only once the folder is flushed.
