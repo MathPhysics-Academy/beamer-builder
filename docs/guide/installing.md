@@ -234,25 +234,25 @@ unless its output goes to a file or a pipe, as `| more` does here.
 
 ## Check the download
 
-The file `SHA256SUMS` lists the SHA-256 of every file in a release. It
-is signed with the project's key, and the signature is in
-`SHA256SUMS.asc`. The key is `packaging/signing-key.asc` in the
-repository, and its fingerprint is
-`C3581FE59BA2B5ADD7C6F4B5ADAF91C37642E47F`. The `.rpm` files are signed
-with it too.
+Each Linux and Windows file in a release has a signature beside it: the
+file's name with `.asc` added. It is made with the project's key, which
+is `packaging/signing-key.asc` in the repository and on the release
+page. Its fingerprint is `997C2E4DD0D832278AD84D0697ED786B70287A04`.
+The macOS disk images are signed and notarized through Apple instead,
+and macOS checks them when they open.
 
 1. Import the key with `gpg --import signing-key.asc`, and compare its
    fingerprint with the one above.
-2. In the folder that holds your download along with `SHA256SUMS` and
-   `SHA256SUMS.asc`, run:
+2. In the folder that holds your download and its `.asc` file, run
+   `gpg --verify` on the two, for example:
 
     ```sh
-    gpg --verify SHA256SUMS.asc SHA256SUMS
-    sha256sum --check --ignore-missing SHA256SUMS
+    gpg --verify beamer-builder_0.1.0_amd64.deb.asc beamer-builder_0.1.0_amd64.deb
     ```
 
-    Or compare the download's SHA-256 (`shasum -a 256 <file>` on macOS)
-    with its line in `SHA256SUMS`.
+    `Good signature` with that fingerprint means the file is the one
+    released. gpg also warns that the key is not certified, which is
+    expected for a key you have only just imported.
 
 ## Where to go next
 
