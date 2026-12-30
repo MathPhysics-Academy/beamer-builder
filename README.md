@@ -3,32 +3,69 @@
   Beamer Builder
 </h1>
 
-Beamer Builder is an editor for [LaTeX Beamer](https://ctan.org/pkg/beamer)
-presentations that works on the deck's own `.tex` files. TeX typesets
-every slide, the window shows the real compiled pages, and an edit made
-on a slide is written back into the source, which stays yours, readable
-and under your version control.
+Beamer Builder is a cross-platform, interactive editor for
+[LaTeX Beamer](https://ctan.org/pkg/beamer) presentations that works on a slide
+deck's own `.tex` files. Bundled with Beamer Builder is a command-line tool
+`beambu`, built on the same libraries as the GUI.
 
 <p align="center">
   <img src="docs/assets/readme-window.png" width="800" alt="The Beamer Builder window: the frames on the left, the slide as TeX drew it, its source below, and the Format sidebar on the right">
 </p>
 
-- Edit text on the slide, insert blocks, lists, equations, tables, code
-  and images, add sections, move and duplicate frames; undo any edit.
+Beamer Builder brings functionality common in other presentation software to
+the creation of LaTeX Beamer slides:
+
+- Edit slides directly in the Slide View
+  - insert blocks, lists, equations, tables, code and images
+  - add sections, move and duplicate frames
+  - undo / redo edits
 - See TeX's errors where they come from, and the source of whatever you
   click on the slide.
-- Present with a presenter view (notes, the next slide, a timer); export
+- Present with Presenter View (notes, the next slide, a timer); export
   a handout, notes pages or an image per slide.
-- Use the TeX you have, or let the app download a small one.
-- Use `beambu`, which does the same on the command line, in scripts and
-  CI.
+- Bring your own TeX distribution, or let the app download TinyTeX.
+- Use `beambu` to outline, build, edit and export decks from a terminal, in
+  scripts and CI.
+
+## Languages
+
+The app is written in English and contains machine translations for the
+following languages:
+
+- Chinese, Simplified (简体中文)
+- French (Français)
+- German (Deutsch)
+- Italian (Italiano)
+- Japanese (日本語)
+- Korean (한국어)
+- Polish (Polski)
+- Portuguese, Brazil (Português, Brasil)
+- Russian (Русский)
+- Spanish (Español)
+- Swedish (Svenska)
+- Turkish (Türkçe)
+- Ukrainian (Українська)
+
+Change the app's language in Settings and restart the app. For contributors
+looking to add or modify translations, please see
+[Translating](docs/translating.md).
 
 ## Install
 
-Beamer Builder runs on macOS 15 and later, Windows 11, and Linux (Debian 13,
-Ubuntu 25.10 and later, Fedora 42 and later). Download it from the
+Beamer Builder runs on
+
+- Apple Silicon and Intel macOS 15 and later,
+- Windows 11, and
+- Linux (Debian 13, Ubuntu 25.10 and later, Fedora 42 and later).
+
+Download it from the
 [releases](https://github.com/MathPhysics-Academy/beamer-builder/releases),
 then see [Installing](docs/guide/installing.md).
+
+Conceivably other platforms are also supported (untested), see
+[building for macOS and Linux](docs/develop/building.md) or
+[building for Windows](docs/develop/building-windows.md) for building from
+source.
 
 ## Documentation
 
@@ -42,7 +79,7 @@ is built.
 
 ## License
 
-Copyright 2026 Math/Physics Academy.
+Copyright &copy; 2026 Math/Physics Academy.
 
 Beamer Builder is licensed under the Apache License, Version 2.0: see
 [LICENSE](LICENSE).
